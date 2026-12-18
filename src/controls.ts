@@ -25,7 +25,7 @@ export function controls(world:Stage) {
   document.querySelector('.brand svg')!.replaceChildren(flower)
   let position=0,target=0,auto=false,enabled=false,active=-1,mood=0
   let audio:ReturnType<typeof soundtrack>|undefined
-  let snap=0, dirty=true, lastWheel=0
+  let snap=0, dirty=true, lastWheel=0, previous=-1
   const pointer=world.pointer.clone()
   const reduced=()=>media.matches && !auto
   function autoplay(on:boolean) {
@@ -82,7 +82,12 @@ export function controls(world:Stage) {
   },{signal})
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey || e.metaKey || e.altKey)return
-    if(['ArrowRight','ArrowDown','PageDown'].includes(e.key))step(1)
+    if(e.code==='KeyH')document.body.classList.toggle('immersive')
+    else if(e.key==='Escape' || e.key==='Tab'){
+      document.body.classList.remove('immersive')
+      return
+    }
+    else if(['ArrowRight','ArrowDown','PageDown'].includes(e.key))step(1)
     else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))step(-1)
     else if(e.key==='Home')seek(position+wrap(-position+2.5)-2.5)
     else if(e.code==='Space' && !(e.target instanceof HTMLButtonElement))autoplay(!auto)
@@ -136,18 +141,14 @@ export function controls(world:Stage) {
 
   function update(dt:number,time:number) {
     const resting=reduced()
-    const ease=resting?1:1-Math.exp(-dt*5.6)
+    const ease=resting?1:1-Math.exp(-dt*(drag?12:2.8))
     if(auto)target+=dt/10
     position+=auto?target-position:(target-position)*ease
     if(Math.abs(position-target)<.0001)position=target
     world.pointer.lerp(pointer,resting?1:1-Math.exp(-dt*2.8))
     const {night,dusk}=world.u
-    night.value+=(Number(mood===1)-night.value)*ease*.5
-    dusk.value+=(Number(mood===2)-dusk.value)*ease*.5
-    if(resting){
-      night.value=Number(mood===1)
-      dusk.value=Number(mood===2)
-    }
+    night.value+=(Number(mood===1)-night.value)*ease
+    dusk.value+=(Number(mood===2)-dusk.value)*ease
     const state=frame(position)
     if(active!==state.active){
       active=state.active
@@ -156,11 +157,12 @@ export function controls(world:Stage) {
       title.textContent=chapters[active]
       canvas.setAttribute('aria-label',descriptions[active])
     }
-    const progress=state.from+1+state.blend
-    for(let i=0;i<stops.length;i++) {
+    const progress=state.from===4?5-4*state.blend:state.from+1+state.blend
+    if(progress!==previous)for(let i=0;i<stops.length;i++) {
       const fill=Math.max(0,Math.min(1,progress-i))
       stops[i].style.setProperty('--fill',String(fill))
     }
+    previous=progress
     if(enabled)audio?.update(active,time)
     const render=dirty || !resting
     dirty=false

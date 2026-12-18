@@ -86,7 +86,7 @@ export function glasswing(world:Stage) {
     insect.uniforms.bend.value=opening
     insect.body.position.set(.115*sin(t*.64),1.84+.091*sin(1.7*t),0)
     insect.body.rotation.set(-.17+.086*sin(t*.73),.17*sin(t*.62),.084*cos(t*.82))
-    insect.body.scale.setScalar(.91+.09*opening)
+    insect.body.scale.setScalar(.69+.31*opening)
     insect.sync()
   }
   return {...insect,pose}

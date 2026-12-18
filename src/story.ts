@@ -48,12 +48,13 @@ function fragments(world:Stage, forms:Sculpture[]){
       a.copy(points[from][i]).applyMatrix4(forms[from].body.matrixWorld)
       b.copy(points[to][i]).applyMatrix4(forms[to].body.matrixWorld)
       tmp.position.lerpVectors(a,b,g)
-      tmp.position.x+=arc*cos(phase)*(.3+h)*(from===1?.52:1)
-      tmp.position.y+=arc*(.14+h*.97+.68*sin(phase))
+      const spread=from===2?.48:from===1?.52:1
+      tmp.position.x+=arc*cos(phase)*(.3+h)*spread
+      tmp.position.y+=arc*(.14+h*.97+.68*sin(phase))*(from===2?.2:1)
       tmp.position.z+=arc*sin(phase)*1.24
       tmp.rotation.set(angle+g*7,h+g*5,phase)
       const radius=i<600?.011+size**3*.081:.075+.136*size
-      tmp.scale.setScalar(arc*radius*(from===4?.33:1))
+      tmp.scale.setScalar(arc*radius*(from===4?.33:from===2?.52:from===3?.69:1))
       tmp.updateMatrix()
       if(i<600)drops.setMatrixAt(i,tmp.matrix)
       else flakes.setMatrixAt(i-600,tmp.matrix)
@@ -69,7 +70,9 @@ export function story(world:Stage){
   const views=[V(0,.76,0),V(.54,1.34,.12),V(.34,1.61,-.86),V(.72,1.82,.51),V(3.33,.36,-1.41)]
   return (position:number,t:number)=>{
     const {from,to,blend:f}=frame(position)
-    const outgoing=smooth(.04,.66,f), incoming=1-smooth(.35,.96,f)
+    // The pod stays intact until the folded wings have broken through.
+    const outgoing=from===2?smooth(.33,.7,f):from===1?smooth(.19,.69,f):smooth(.04,.66,f)
+    const incoming=1-(from===2?smooth(.18,.56,f):from===3?smooth(.21,.65,f):smooth(.35,.96,f))
     for(let i=0;i<forms.length;i++) {
       const m=forms[i]
       const loss=i===from?outgoing:i===to?incoming:1
@@ -79,11 +82,13 @@ export function story(world:Stage){
     world.u.shade.value=1-vessel.uniforms.loss.value
     vessel.uniforms.bend.value=to===0?incoming:0
     vessel.pose(t)
-    fish.pose(t,from===1?smooth(0,.62,f):0)
-    pod.pose(t,from===2?smooth(.02,.6,f):0)
-    wings.pose(t,to===3?smooth(.38,.97,f):1)
-    garden.pose(t,from===3?1-smooth(.4,1,f):0,from===4?f:0)
+    fish.pose(t,from===1?smooth(0,.54,f):0)
+    pod.pose(t,from===2?smooth(.01,.5,f):0)
+    wings.pose(t,to===3?smooth(.35,.99,f):1)
+    garden.pose(t,from===3?1-smooth(.27,1,f):0,from===4?f:0)
     transition(from,to,f,t)
-    world.framing.lerpVectors(views[from],views[to],f)
+    world.framing.lerpVectors(views[from],views[to],from===3?smooth(.25,1,f):f)
+    if(from===2)world.framing.z+=.82*sin(Math.PI*f)
+    if(from===3)world.framing.z+=.91*sin(Math.PI*f)
   }
 }

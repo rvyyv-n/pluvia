@@ -40,7 +40,7 @@ void main() {
   if(motion==5.) {
     float beat=pow(.5+.5*sin(time*4.2),6.);
     p.xz*=1.+.022*beat;
-    p.x+=sign(p.x)*bend*bend*.23*smoothstep(-1.,1.,p.y);
+    p.x+=clamp(p.x*3.4,-1.,1.)*bend*bend*.49*smoothstep(-1.,.7,p.y);
   }
   if(motion==6. && abs(p.x)>.068){
     float flutter=sin(time*2.22+.57*abs(p.x));

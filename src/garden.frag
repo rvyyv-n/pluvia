@@ -1,10 +1,15 @@
 varying vec3 pos,norm,tint,st,local;
-uniform float time, night,dusk,loss,motion,reflected;
+uniform float time, night,dusk,loss,motion,reflected,bend;
 uniform sampler2D noiseMap;
 
 void main(){
   if(pos.y<-.012) discard;
-  if(loss>0. && texture2D(noiseMap,local.xy*.09+local.z*.058).r<loss) discard;
+  if(motion==5. && abs(local.x)<bend*bend*.14*smoothstep(-1.,.69,local.y))discard;
+  if(loss>0.){
+    float noise=texture2D(noiseMap,local.xy*.09+local.z*.058).r;
+    if(motion==6.)noise=.45*noise+.55*(1.-smoothstep(.1,2.4,abs(local.x)));
+    if(noise<loss)discard;
+  }
   vec3 n=normalize(norm);
   vec3 v=normalize(cameraPosition-pos);
   if(dot(n,v)<0.)n=-n;

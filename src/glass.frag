@@ -5,8 +5,11 @@ uniform vec2 pixel;
 
 void main() {
   if(pos.y<-.012) discard;
+  if(motion==5. && abs(local.x)<bend*bend*.14*smoothstep(-1.,.69,local.y))discard;
   vec2 grain=texture2D(noiseMap,local.xy*.09+local.z*.058).rg;
-  if(loss>0. && grain.r<loss) discard;
+  float boundary=grain.r;
+  if(motion==6.)boundary=.45*grain.r+.55*(1.-smoothstep(.1,2.4,abs(local.x)));
+  if(loss>0. && boundary<loss)discard;
   vec3 v=normalize(cameraPosition-pos);
   vec3 n=normalize(norm);
   if(dot(n,v)<0.)n=-n;

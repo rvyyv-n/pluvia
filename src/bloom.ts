@@ -34,12 +34,12 @@ export function bloom(world:Stage) {
     for(let i=0;i<pieces.length;i++){
       const {a,d,height,tilt,size,spin}=pieces[i]
       const fly=Math.min(1,fall*(.77+height*.85))
-      const angle=a+.035*sin(t*.5+d)+fly*.98+fold*1.65
+      const angle=a+.035*sin(t*.5+d)+fly*.42+fold*1.65
       const radius=d*(1-fold*.83)
-      const y=.032+.021*sin(t+d*5)+fly*(1.73+height*2.21)+fold*(1-d*.24)*.46
-      tmp.position.set(cos(angle)*radius*(1-fly*.25),y,sin(angle)*radius*.7)
+      const y=.032+.021*sin(t+d*5)+fly*(1.74+1.21*sin(a)+.27*height)+fold*(1-d*.24)*.46
+      tmp.position.set(cos(angle)*radius*(1-fly*.17),y,sin(angle)*radius*.7*(1-fly*.82))
       tmp.rotation.set(.07+.49*tilt+fly*spin+fold*2,spin+t*.094,tilt*.54-.27+fly*5.)
-      tmp.scale.setScalar(size*(1-.42*fly)*Math.max(0,1-fold*(1.2+height)))
+      tmp.scale.setScalar(size*(1-.51*fly)*Math.max(0,1-fold*(1.2+height)))
       tmp.updateMatrix()
       clusters[i%5].setMatrixAt(Math.floor(i/5),tmp.matrix)
     }

@@ -97,6 +97,7 @@ h1 { font: 500 clamp(34px,3.2vw,54px)/1 var(--serif); margin: 9px 0 1px; white-s
   section { width: 144px }
   h1 { font-size: 29px; margin-top: 5px }
 }
+.immersive main > :not(canvas, #status), .immersive main::after { visibility: hidden }
 @media (prefers-reduced-motion: reduce) {
   *,*::after,*::before { transition: none !important; animation: none !important }
 }

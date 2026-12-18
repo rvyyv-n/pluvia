@@ -9,6 +9,12 @@ void main() {
   float coc=smoothstep(.79,2.7,abs(z-focus));
   float radius=(z>45.)?0.:coc;
   vec3 c=texture2D(picture,p).rgb;
+  vec3 a=texture2D(picture,p+pixel*vec2(.67,.34)).rgb;
+  vec3 side=texture2D(picture,p-pixel*vec2(.67,.34)).rgb;
+  vec3 up=texture2D(picture,p+pixel*vec2(-.34,.67)).rgb;
+  vec3 down=texture2D(picture,p-pixel*vec2(-.34,.67)).rgb;
+  vec3 aa=(a+side+up+down)*.25;
+  c=mix(c,aa,.62*smoothstep(.04,.41,length(c-aa)));
   vec4 b=texture2D(soft,p);
   vec2 d=pixel*4.;
   b+=texture2D(soft,p+d)+texture2D(soft,p-d);
@@ -16,7 +22,7 @@ void main() {
   b=(b+texture2D(soft,p+d)+texture2D(soft,p-d))*.2;
   c=mix(c,b.rgb,max(smoothstep(.015,.4,b.a),radius*.86));
   vec3 light=texture2D(picture,p+pixel*2.).rgb;
-  c+=light*light*light*light*.077;
+  c+=light*light*light*light*.063;
   vec2 q=p-.5;
   c*=1.-dot(q,q)*.94;
   float grain=fract(52.982*fract(dot(gl_FragCoord.xy+floor(time*12.),vec2(.06711,.005837))));

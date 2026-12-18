@@ -74,14 +74,14 @@ export function stage(canvas: HTMLCanvasElement) {
     u.under.value.minFilter=u.under.value.magFilter=T.LinearFilter
     u.pixel.value.set(1/width,1/height)
     camera.aspect=mirror.aspect=w/h
-    camera.fov=mirror.fov=2*Math.atan(.28*Math.max(1,1.07/camera.aspect))*180/Math.PI
+    camera.fov=mirror.fov=2*Math.atan(.28*Math.max(1,1.18/camera.aspect))*180/Math.PI
     camera.updateProjectionMatrix()
     mirror.updateProjectionMatrix()
     u.lens.value.set(camera.aspect,1).multiplyScalar(Math.tan(camera.fov*Math.PI/360))
   }
   function render(t:number) {
     u.time.value=t
-    camera.position.set(.34*Math.sin(t*.17)+pointer.x*.2,2.51+framing.x+pointer.y*.13,8+framing.z+.12*Math.cos(t*.27))
+    camera.position.set((.34*Math.sin(t*.17)+pointer.x*.2)*Math.min(1,camera.aspect),2.51+framing.x+pointer.y*.13,8+framing.z+.12*Math.cos(t*.27))
     look.set(0,framing.y,0)
     camera.lookAt(look)
     u.focus.value=camera.position.distanceTo(look)
