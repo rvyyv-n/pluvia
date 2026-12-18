@@ -11,7 +11,7 @@ One local, full-screen short. Hold close to a single pool. Frame the sun through
 
 ## Passes
 
-Work in sequence with one lead and no delegates. Each step depends on the preceding visual check.
+Each pass builds on the preceding visual check.
 
 1. Pool and light. Check reflection alignment, rain rings and focus.
 2. Boat. Check folds, flowers, glass highlights and water contact.
@@ -20,3 +20,11 @@ Work in sequence with one lead and no delegates. Each step depends on the preced
 5. Weather. Check glass, porcelain, reflections and precipitation in each mood.
 6. Interface and sound. Check touch, keys, wheel, mode changes, opt-in sound and motion preferences.
 7. Finish. Inspect timed renders, check performance and cleanup, run tests, type check and production build.
+
+## Local verification
+
+- Checked the Drizzle boat in wide and portrait frames. Corrected the reflection alpha, focus near the lens, rotating petals and composition on narrow displays.
+- Inspected the five resting forms, a sequence of 25 transition frames and all three atmospheres. Revised the tail, shell split, wing opening and last petal. Captured the gallery from the local rendering.
+- Ran the loop in desktop Chrome at 1440 × 900 through the return to the boat. Verified wheel, keyboard, chapter jumps, touch emulation, mode switching, audio opt-in and reduced motion. Checked control bounds at 320 × 568, 390 × 844, 844 × 390, 768 × 1024 and 1440 × 900.
+- Compared still frames before and after simulated WebGL context loss. The captures matched byte for byte. The browser interaction check finished without warnings or errors.
+- A clean install, timeline and resolution tests, type check and production build passed. Vite warns about the size of the single entry bundle. GitHub Actions, physical mobile hardware and other browser engines remain unverified.
