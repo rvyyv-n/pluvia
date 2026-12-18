@@ -66,7 +66,7 @@ export function story(world:Stage){
   const vessel=boat(world),fish=koi(world),pod=chrysalis(world),wings=glasswing(world),garden=bloom(world)
   const forms=[vessel,fish,pod,wings,garden]
   const transition=fragments(world,forms)
-  const views=[V(0,.76,0),V(.54,1.34,.12),V(.34,1.61,-.86),V(.72,1.71,.15),V(3.33,.36,-1.41)]
+  const views=[V(0,.76,0),V(.54,1.34,.12),V(.34,1.61,-.86),V(.72,1.82,.51),V(3.33,.36,-1.41)]
   return (position:number,t:number)=>{
     const {from,to,blend:f}=frame(position)
     const outgoing=smooth(.04,.66,f), incoming=1-smooth(.35,.96,f)

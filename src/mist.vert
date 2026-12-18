@@ -15,9 +15,10 @@ void main(){
     size=vec2(.0026+abs(p.z)*.0015,.06+f*.093+.085*night);
     light=vec4(.84,.92,.87,(.054+f*.15+night*.12)*smoothstep(0.,.24,p.y));
     light.a*=1.-smoothstep(.42+.58*night-.35*dusk,.49+.58*night-.35*dusk,fract(seed.x*775.));
-    light.a*=.74;
+    light.a*=.74+.21*night;
   } else {
     kind=1.;
+    p.y+=.21*dusk*sin(time+seed.y*6.);
     float pulse=.62+.38*sin(time*(.46+f)+seed.x*27.);
     if(gl_InstanceID<1910){
       p=vec3((seed.x-.5)*3.1,.21+seed.y*.89,(seed.z-.39)*.86);

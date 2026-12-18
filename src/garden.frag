@@ -27,6 +27,11 @@ void main(){
       col+=vec3(.35,.34,.21)*(pow(spec,32.)+.21*rim);
     }
   }
+  if(type==5.){
+    if(dusk<.05)discard;
+    float fuzz=texture2D(noiseMap,local.xz*.48).r;
+    col=col*(.55+.86*fuzz)+.39*pow(spec,21.);
+  }
   if(type==3.) {
     float f=sin(n.y*11.+n.x*5.+.55);
     col=tint*(.63+.36*f+rim*.4)+pow(spec,14.)+.5*pow(abs(f),12.);
@@ -37,5 +42,15 @@ void main(){
     col*=.57+.45*(1.-smoothstep(-4.,2.,pos.z));
     col=mix(col,vec3(.62,.72,.59),smoothstep(1.,8.,-pos.z)*.75);
   }
+  vec3 silver=col*vec3(.55,.67,.94)+vec3(.02,.044,.131);
+  if(type==3.)silver=vec3(.55,.76,.9)*col.r;
+  if(type==4.)silver=vec3(.35,.93,1.)*(1.+.12*sin(time*4.+pos.y*8.));
+  if(type==1.) {
+    silver+=vec3(.03,.19,.35)*(rim+smoothstep(.83,1.,st.y));
+    col=mix(col,vec3(col.r*.93,col.g*.88,col.b*1.08),dusk);
+  }
+  if(type==2.)col+=vec3(.11,.084,-.03)*dusk;
+  if(motion==2.)silver*=.62;
+  col=mix(col,silver,night);
   gl_FragColor=vec4(col,1.);
 }

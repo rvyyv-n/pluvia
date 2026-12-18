@@ -30,10 +30,25 @@ vec2 rain(vec2 p,float t){
   return ring(fract(p)-center,fract(phase));
 }
 
+vec3 sky(vec2 uv,float flash) {
+  vec3 day=texture2D(forest,uv).rgb;
+  float brightness=dot(day,vec3(.28,.54,.18));
+  vec3 blue=mix(vec3(.018,.032,.12),vec3(.21,.31,.54),brightness*brightness);
+  float moon=exp(-8.*length((uv-vec2(.43,.79))*vec2(1.68,1.)));
+  blue+=vec3(.27,.41,.64)*(moon+flash*brightness);
+  vec3 lavender=mix(vec3(.27,.204,.32),vec3(.94,.74,.73),brightness);
+  lavender+=vec3(.26,.23,.1)*smoothstep(.66,1.,brightness);
+  float beam=texture2D(noiseMap,vec2(uv.x-uv.y*.28+time*.00045,.37)).x;
+  lavender+=vec3(.14,.096,.041)*beam*smoothstep(.23,.9,brightness);
+  return mix(mix(day,blue,night),lavender,dusk);
+}
+
 void main() {
   vec2 uv=uv0;
   vec2 scene=vec2(.55+(uv.x-.5)*clamp(lens.x/lens.y*.49,.32,.98),uv.y*.84+.14)+drift;
-  vec3 air=texture2D(forest,scene).rgb;
+  float storm=mod(time+3.,16.);
+  float flash=night*(.5*exp(-abs(storm-6.)*8.)+.29*exp(-abs(storm-6.51)*9.));
+  vec3 air=sky(scene,flash);
   vec3 dir=mat3(viewToWorld)*vec3((uv-.5)*2.*lens,-1.);
   float dist=cameraPosition.y/max(.0001,-dir.y);
   vec2 p=cameraPosition.xz+dir.xz*dist;
@@ -49,21 +64,24 @@ void main() {
     if(night>.01) rip+=rain(p*1.81,t*2.1)*night;
     rip+=ring((p-impact.xy)*.4,(time-impact.z)*.49)*1.4;
     float d=length(p*vec2(.56,1.1));
+    rip*=1.+.28*night-.77*dusk;
     n+=rip*1.28+normalize(p+.0001)*sin(d*23.-time*1.5)*exp(-abs(d-1.1)*2.)*.24;
     float far=smoothstep(8.,19.,dist);
     vec2 offset=n*vec2(.046,.085)*(1.-far*.5)*(1.+night*.42);
     vec2 ref=vec2(scene.x,.54+uv.y*.21)+offset;
     ref.y+=max(0.,.45-uv.y)*.7;
-    vec3 env=texture2D(forest,ref).rgb;
-    float sun=exp(-abs(ref.x-.642)*14.);
+    vec3 env=sky(ref,flash);
+    float sun=exp(-abs(ref.x-mix(.642,.43,night))*14.);
     float glint=smoothstep(.32,.68,n.y+sun*.24);
     vec3 pool=mix(vec3(.046,.16,.165),env,.34+far*.54+n.y*.15);
-    pool+=vec3(1.,.8,.51)*sun*(.13+glint*.79);
+    pool=mix(pool,env*vec3(.45,.57,.87),night);
+    pool+=mix(vec3(1.,.8,.51),vec3(.32,.62,1.),night)*sun*(.13+glint*.79);
+    pool+=vec3(.26,.12,.08)*dusk*(1.-far)*.4;
     pool+=vec3(.58,.76,.73)*max(0.,length(rip)-.18)*.49;
     pool*=1.-shade*.69*exp(-d*d*1.62);
     vec2 coord=uv+offset*vec2(.45,.46)*(.4+3.5*abs(uv.y-.35));
     vec4 mirror=texture2D(reflection,vec2(coord.x,1.-coord.y),.8+abs(uv.y-.35)*5.);
-    float f=clamp(.67+n.y*.49,.25,.94);
+    float f=clamp(.67+night*.21+n.y*.49,.25,.94);
     pool=pool*(1.-f*mirror.a)+mirror.rgb*f;
     col=mix(pool,air,smoothstep(11.,22.,dist));
   }

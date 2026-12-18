@@ -1,6 +1,6 @@
 attribute vec3 tone, param, anchor;
 varying vec3 pos, norm, tint, st, local;
-uniform float time, motion, bend, loss;
+uniform float time, motion, bend, loss, dusk;
 
 void main() {
   vec3 p=position, n=normal;
@@ -13,6 +13,7 @@ void main() {
     p.x+=.012*sin(time*1.35+p.x*3.)*max(p.y-.58,0.);
   }
   if(motion==2.) {
+    if(param.z==5.)p.y*=dusk;
     p.x+=.052*max(p.y,.1)*sin(.63*time+1.3*p.z);
     p.z+=.029*cos(.9*time+p.x);
   }

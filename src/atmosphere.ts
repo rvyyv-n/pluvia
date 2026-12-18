@@ -53,6 +53,17 @@ export function atmosphere(world:Stage) {
     }
   }
   fringe.add(trees).layers.set(1)
+  const moss=new Surface()
+  for(let i=0;i<34;i++){
+    const center=V((r()>.5?-1:1)*(2.04+r()*2.51),-.026,r()*5.5-3)
+    const size=.046+r()*.19
+    for(let j=0;j<19;j++){
+      const a=r()*tau,d=r()*size*1.4
+      const p=V(cos(a)*d,0,sin(a)*d).add(center)
+      moss.bead(p,size*(.35+r()*.49),color(j%3?0x637b37:0x96a342),5,.73,5)
+    }
+  }
+  fringe.add(moss)
   const drifting=new Surface()
   const anchors:number[]=[]
   for(let i=0;i<65;i++){

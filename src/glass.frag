@@ -21,6 +21,7 @@ void main() {
   vec3 r=reflect(-v,n);
   vec2 e=vec2(.5+.44*r.x,.56+.43*r.y);
   vec3 env=texture2D(forest,e).rgb;
+  env=mix(env,vec3(.057,.12,.28)+dot(env,vec3(.27,.64,.09))*vec3(.17,.36,.67),night);
   vec2 uv=gl_FragCoord.xy*pixel;
   vec2 shift=(n.xy+v.xy*.45)*(.043+fres*.09)+.002*(grain-.5);
   vec3 back=env;
@@ -53,5 +54,19 @@ void main() {
   }
   float fleck=texture2D(noiseMap,local.xy*.62+local.z*.14).r;
   col+=vec3(1.,.77,.39)*smoothstep(.943,1.,fleck)*.62;
-  gl_FragColor=vec4(col,.86);
+  col=mix(col,col*vec3(.71,.9,1.04)+vec3(.04,.15,.25)*(edge+fres),night);
+  float porcelain=dusk*step(.5,motion);
+  if(st.z==2.)porcelain*=.26;
+  if(porcelain>.001){
+    float soft=dot(n,normalize(vec3(.65,.74,.46)))*.5+.5;
+    vec3 glaze=mix(vec3(.56,.456,.56),vec3(1.08,1.02,.89),soft);
+    glaze+=shine*.075+caustic*.23+fres*.14+edge*.12+(fleck-.5)*.045;
+    float bed=texture2D(noiseMap,local.xy*.017+local.z*.011).x;
+    float moss=smoothstep(.62,.79,bed+.27*(grain.y-.5)+.14*(fleck-.5)-.13*local.y);
+    vec3 velvet=mix(vec3(.16,.25,.105),vec3(.55,.63,.26),soft*fleck);
+    glaze=mix(glaze,velvet,moss);
+    if(st.z==7.)glaze+=.07*cos(100.53*st.x);
+    col=mix(col,glaze,porcelain);
+  }
+  gl_FragColor=vec4(col,.86+.13*porcelain);
 }
