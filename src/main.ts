@@ -1,8 +1,11 @@
+import { boat } from './boat'
 import { stage } from './stage'
 
 const status=document.querySelector<HTMLElement>('#status')!
 try {
   const world=stage(document.querySelector('canvas')!)
+  const vessel=boat(world)
+  world.u.shade.value=1
   const observer=new ResizeObserver(()=>world.resize())
   observer.observe(document.body)
   world.resize()
@@ -10,6 +13,7 @@ try {
   function tick(now:number) {
     time+=Math.min((now-last)/1000,.1)
     last=now
+    vessel.pose(time)
     world.render(time)
     frame=requestAnimationFrame(tick)
   }
