@@ -32,7 +32,7 @@ vec2 rain(vec2 p,float t){
 
 void main() {
   vec2 uv=uv0;
-  vec2 scene=vec2(.55+(uv.x-.5)*clamp(lens.x/lens.y*.49,.46,.98),uv.y*.84+.14)+drift;
+  vec2 scene=vec2(.55+(uv.x-.5)*clamp(lens.x/lens.y*.49,.32,.98),uv.y*.84+.14)+drift;
   vec3 air=texture2D(forest,scene).rgb;
   vec3 dir=mat3(viewToWorld)*vec3((uv-.5)*2.*lens,-1.);
   float dist=cameraPosition.y/max(.0001,-dir.y);
@@ -57,13 +57,13 @@ void main() {
     vec3 env=texture2D(forest,ref).rgb;
     float sun=exp(-abs(ref.x-.642)*14.);
     float glint=smoothstep(.32,.68,n.y+sun*.24);
-    vec3 pool=mix(vec3(.046,.16,.165),env,.47+far*.44+n.y*.15);
+    vec3 pool=mix(vec3(.046,.16,.165),env,.34+far*.54+n.y*.15);
     pool+=vec3(1.,.8,.51)*sun*(.13+glint*.79);
     pool+=vec3(.58,.76,.73)*max(0.,length(rip)-.18)*.49;
     pool*=1.-shade*.69*exp(-d*d*1.62);
-    vec2 coord=uv+offset*vec2(.45,.46)*(.24+1.7*abs(uv.y-.35));
-    vec4 mirror=texture2D(reflection,vec2(coord.x,1.-coord.y));
-    float f=clamp(.78+n.y*.39,.25,.94);
+    vec2 coord=uv+offset*vec2(.45,.46)*(.4+3.5*abs(uv.y-.35));
+    vec4 mirror=texture2D(reflection,vec2(coord.x,1.-coord.y),.8+abs(uv.y-.35)*5.);
+    float f=clamp(.67+n.y*.49,.25,.94);
     pool=pool*(1.-f*mirror.a)+mirror.rgb*f;
     col=mix(pool,air,smoothstep(11.,22.,dist));
   }

@@ -1,9 +1,11 @@
+import { atmosphere } from './atmosphere'
 import { boat } from './boat'
 import { stage } from './stage'
 
 const status=document.querySelector<HTMLElement>('#status')!
 try {
   const world=stage(document.querySelector('canvas')!)
+  atmosphere(world)
   const vessel=boat(world)
   world.u.shade.value=1
   const observer=new ResizeObserver(()=>world.resize())

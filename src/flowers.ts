@@ -32,7 +32,7 @@ export function flower(data:Surface,r:Random,p:Point,normal:Point,size:number,c=
   }
   const middle=p.clone().addScaledVector(z,size*.3)
   data.bead(middle,size*.19,gold,0,1,6)
-  const count=res>4?17:5
+  const count=res>4?13:0
   for(let i=0;i<count;i++){
     const tip=middle.clone().addScaledVector(axis(i*2.4),(.1+r()*.22)*size).addScaledVector(z,size*(.13+r()*.17))
     if(res>4)data.tube([middle,tip],size*.014,size*.009,cream,0,2,3)
@@ -41,11 +41,11 @@ export function flower(data:Surface,r:Random,p:Point,normal:Point,size:number,c=
 }
 export function leaf(data:Surface,p:Point,tip:Point,width:number,c=stem) {
   const d=tip.clone().sub(p)
-  const tangent=V(.1,1,.6).cross(d).normalize()
+  const tangent=V(.15,.4,1).cross(d).normalize()
   data.grid(6,10,c,2,(u,v)=>{
     const a=u*2-1,b=sin(v*PI)
     const point=p.clone().addScaledVector(d,v).addScaledVector(tangent,a*width*Math.pow(b,.78))
-    point.y+=width*((1.25+Math.abs(a)*.42)*b-v*v*.58)
+    point.y+=width*((.57+Math.abs(a)*.27)*b-v*v*.58)
     return point
   })
 }
@@ -56,7 +56,7 @@ export function spray(data:Surface,r:Random,root:Point,end:Point,size:number,c=c
   for(let i=0;i<count;i++){
     const p=mid.clone().lerp(i%2?root:end,r()*.78)
     const a=r()*tau
-    const tip=p.clone().add(V(cos(a)*.28,.08+r()*.21,sin(a)*.2))
+    const tip=p.clone().add(V(cos(a)*.28,.09+r()*.23,sin(a)*.2))
     leaf(data,p,tip,.036+r()*.064,color(i%2?0x78934e:0x40674e))
     if(i===1 || i===2){
       const bud=tip.clone().add(V(.01,.1,.01))
@@ -64,5 +64,5 @@ export function spray(data:Surface,r:Random,root:Point,end:Point,size:number,c=c
       data.bead(bud,size*.18,c,0,1.42)
     }
   }
-  flower(data,r,end,V(r()-.5,.32+r(),.46+r()*.45),size,c,size>.165?2:1)
+  flower(data,r,end,V(r()-.5,.32+r(),.46+r()*.45),size,c,size>.165?2:1,size>.13?7:4)
 }

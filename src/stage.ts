@@ -13,12 +13,16 @@ export function stage(canvas: HTMLCanvasElement) {
   renderer.setClearColor(0,0)
   const camera = new T.PerspectiveCamera(32,1,.1,50)
   const mirror = camera.clone()
+  camera.layers.enable(1)
   const scene = new T.Scene()
+  const weather = new T.Scene()
   const glass = new T.Scene()
   const picture = new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1)})
-  const reflection = new T.WebGLRenderTarget()
+  const blur=new T.WebGLRenderTarget(1,1,{depthBuffer:false})
+  const reflection = new T.WebGLRenderTarget(1,1,{generateMipmaps:true,minFilter:T.LinearMipMapLinearFilter})
   const forest = grove(), noise = waveNoise()
   const u = {
+    soft:{value:blur.texture},
     forest:{value:forest}, noiseMap:{value:noise},
     reflection:{value:reflection.texture}, picture:{value:picture.texture}, depth:{value:picture.depthTexture},
     under:{value:new T.FramebufferTexture(1,1)},
@@ -35,6 +39,25 @@ export function stage(canvas: HTMLCanvasElement) {
     return mesh
   }
   const pool=plane(poolShader), lens=plane(lensShader)
+  const defocus=plane(`
+    varying vec2 uv0;
+    uniform sampler2D picture, depth;
+    uniform float focus;
+    uniform vec2 pixel;
+    void main(){
+      vec3 sum=vec3(0.);
+      float weight=.0;
+      vec2 v=vec2(1.,0.);
+      for(int i=0;i<16;i++){
+        v=mat2(-.7374,.6755,-.6755,-.7374)*v;
+        vec2 uv=uv0+v*vec2(pixel.x/pixel.y,1.)*sqrt(float(i))*.0043;
+        float z=.1/(1.-texture2D(depth,uv).x*.998);
+        float w=smoothstep(1.,3.,abs(focus-z))*(1.-step(44.,z));
+        sum+=texture2D(picture,uv).rgb;
+        weight+=w;
+      }
+      gl_FragColor=vec4(sum/16.,weight/16.);
+    }`)
   const pointer=new T.Vector2()
   const look=new T.Vector3()
   function resize(scale=1) {
@@ -43,6 +66,7 @@ export function stage(canvas: HTMLCanvasElement) {
     const width=Math.max(1,Math.round(w*ratio)), height=Math.max(1,Math.round(h*ratio))
     renderer.setSize(width,height,false)
     picture.setSize(width,height)
+    blur.setSize(Math.ceil(width/5),Math.ceil(height/5))
     reflection.setSize(Math.ceil(width*.54),Math.ceil(height*.54))
     u.under.value.dispose()
     u.under.value=new T.FramebufferTexture(width,height)
@@ -57,7 +81,7 @@ export function stage(canvas: HTMLCanvasElement) {
   function render(t:number) {
     u.time.value=t
     camera.position.set(.34*Math.sin(t*.17)+pointer.x*.2,2.51+pointer.y*.13,8+.12*Math.cos(t*.27))
-    look.set(0,.66,0)
+    look.set(0,.76,0)
     camera.lookAt(look)
     u.focus.value=camera.position.distanceTo(look)
     u.drift.value.set(camera.position.x*.024, pointer.y*.009)
@@ -79,19 +103,22 @@ export function stage(canvas: HTMLCanvasElement) {
       renderer.copyFramebufferToTexture(u.under.value)
       renderer.render(glass,camera)
     }
+    renderer.render(weather,camera)
+    renderer.setRenderTarget(blur)
+    renderer.render(defocus,camera)
     renderer.setRenderTarget(null)
     renderer.render(lens,camera)
   }
   function dispose() {
-    for(const root of [pool,lens,scene,glass]) root.traverse(obj=>{
+    for(const root of [pool,lens,defocus,scene,glass,weather]) root.traverse(obj=>{
       if(obj instanceof T.Mesh || obj instanceof T.Points) {
         obj.geometry.dispose()
         obj.material.dispose()
         if(obj instanceof T.InstancedMesh)obj.dispose()
       }
     })
-    for(const resource of [forest,noise,picture,reflection,u.under.value,renderer]) resource.dispose()
+    for(const resource of [forest,noise,picture,blur,reflection,u.under.value,renderer]) resource.dispose()
   }
-  return {u,scene,glass,pointer,resize,render,dispose}
+  return {u,scene,glass,weather,pointer,resize,render,dispose}
 }
 export type Stage = ReturnType<typeof stage>

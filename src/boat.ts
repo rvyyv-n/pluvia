@@ -61,14 +61,14 @@ export function boat(world:Stage) {
     rim(peak,foot)
   }
   for(const side of [-1,1]){
-    for(let i=0;i<12;i++){
+    for(let i=0;i<10;i++){
       const a=.25+r()*1.17
       const x=side*a
       const y=.45+.32*a+r()*.14
       const z=(r()-.36)*.64
-      flower(garden,r,V(x,y,z),V(r()-.5,.3+r(),.68),.10+r()*.19,[blush,cream,cream,rose][i%4])
+      flower(garden,r,V(x,y,z),V(r()-.5,.3+r(),.68),.095+r()*.179,[blush,cream,cream,rose][i%4])
     }
-    for(let i=0;i<10;i++){
+    for(let i=0;i<8;i++){
       const x=side*(.39+r()*.89)
       const root=V(x*.78,.25,r()*.34)
       const end=V(x,.7+(.36+.52*r())*(1-Math.abs(x-.84*side)*.73),r()*.45-.12)

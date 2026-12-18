@@ -19,11 +19,11 @@ void main(){
     float vein=abs(st.x-.5);
     float veinlet=sin((st.y-vein*.67)*55.);
     float rib=sin((st.x-.5)*42.+sin(st.y*5.));
-    col=tint*(.62+.48*light+.14*abs(dot(l,n))+.016*rib);
+    col=tint*(.54+.46*light+.12*abs(dot(l,n))+.016*rib);
     col*=mix(vec3(.72,.41,.35),vec3(1.),smoothstep(.0,.82,st.y));
     col+=vec3(.13,.09,.06)*rim+.17*pow(spec,19.);
     if(leaf>.5){
-      col=tint*(.49+light*.63+.052*veinlet+.24*exp(-vein*77.));
+      col=tint*(.58+light*.62+.052*veinlet+.24*exp(-vein*77.));
       col+=vec3(.35,.34,.21)*(pow(spec,32.)+.21*rim);
     }
   }
@@ -33,5 +33,9 @@ void main(){
   }
   if(type==4.)col=tint*(1.32+.22*sin(time*1.7+pos.x*15.));
   if(motion==1.)col*=.72+.28*smoothstep(.06,.8,pos.y);
+  if(motion==2.) {
+    col*=.57+.45*(1.-smoothstep(-4.,2.,pos.z));
+    col=mix(col,vec3(.62,.72,.59),smoothstep(1.,8.,-pos.z)*.75);
+  }
   gl_FragColor=vec4(col,1.);
 }

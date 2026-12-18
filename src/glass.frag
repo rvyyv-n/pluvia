@@ -22,12 +22,12 @@ void main() {
   vec2 e=vec2(.5+.44*r.x,.56+.43*r.y);
   vec3 env=texture2D(forest,e).rgb;
   vec2 uv=gl_FragCoord.xy*pixel;
-  vec2 shift=(n.xy+v.xy*.45)*(.043+fres*.09)+.008*(grain-.5);
+  vec2 shift=(n.xy+v.xy*.45)*(.043+fres*.09)+.002*(grain-.5);
   vec3 back=env;
   if(reflected<.5){
     back=texture2D(under,uv-shift).rgb;
-    back.r=texture2D(under,uv-shift*1.068).r;
-    back.b=texture2D(under,uv-shift*.94).b;
+    back.r=texture2D(under,uv-shift*1.036).r;
+    back.b=texture2D(under,uv-shift*.973).b;
   }
   float strip=abs(r.y-.29+r.x*.46);
   float shine=exp(-strip*28.)*.6+exp(-abs(r.x+.59)*64.)*.87+exp(-abs(r.y+.46)*62.);
@@ -38,5 +38,7 @@ void main() {
   if(st.z==2.){
     col=mix(col,env,.38)+pow(max(0.,dot(n,normalize(vec3(.4,.8,.38)))),22.)+fres*.32;
   }
+  float fleck=texture2D(noiseMap,local.xy*.62+local.z*.14).r;
+  col+=vec3(1.,.77,.39)*smoothstep(.943,1.,fleck)*.62;
   gl_FragColor=vec4(col,.86);
 }
