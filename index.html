@@ -4,7 +4,26 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#182d2a" />
-    <meta name="description" content="Everything changes when it rains. An interactive short in five transformations." />
+    <meta
+      name="description"
+      content="Everything changes when it rains. An interactive short in five transformations."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Pluvia" />
+    <meta
+      property="og:description"
+      content="Everything changes when it rains. An interactive short in five transformations."
+    />
+    <meta property="og:image" content="/pluvia.jpg" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta
+      property="og:image:alt"
+      content="A glass butterfly with flowering wings over a sunlit pool"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/pluvia.jpg" />
+    <link rel="apple-touch-icon" href="/assets/pluvia.png" />
     <link rel="icon" href="/assets/pluvia.svg" />
     <title>Pluvia — Everything changes when it rains.</title>
   </head>
@@ -16,16 +35,20 @@
       <div class="playback">
         <button id="play" aria-label="Autoplay" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="10.5"/>
-            <path class="triangle" d="M10 7.6 16.2 12 10 16.4Z" fill="currentColor" stroke="none"/>
-            <path class="pause" d="M10 8v8m4-8v8" stroke-width="1.8"/>
+            <circle cx="12" cy="12" r="10.5" />
+            <path class="triangle" d="M10 7.6 16.2 12 10 16.4Z" fill="currentColor" stroke="none" />
+            <path class="pause" d="M10 8v8m4-8v8" stroke-width="1.8" />
           </svg>
           <span>Autoplay</span>
         </button>
         <button id="sound" aria-label="Sound" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.5" stroke-linecap="round">
-            <path d="M2 10v4"/><path d="M6 7v10"/><path d="M10 4v16"/>
-            <path d="M14 8v8"/><path d="M18 6v12"/><path d="M22 10v4"/>
+            <path d="M2 10v4" />
+            <path d="M6 7v10" />
+            <path d="M10 4v16" />
+            <path d="M14 8v8" />
+            <path d="M18 6v12" />
+            <path d="M22 10v4" />
           </svg>
           <span>Sound off</span>
         </button>
@@ -38,7 +61,7 @@
       <div class="hint" aria-hidden="true">
         <span class="desktop">Scroll to explore</span>
         <span class="touch">Swipe to explore</span>
-        <svg width="16" height="18" viewBox="0 0 16 18"><path d="M8 0v16m-5-5 5 5 5-5"/></svg>
+        <svg width="16" height="18" viewBox="0 0 16 18"><path d="M8 0v16m-5-5 5 5 5-5" /></svg>
       </div>
       <div class="modes" role="group" aria-label="Atmosphere">
         <span id="mood">Drizzle</span>
