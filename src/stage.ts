@@ -10,7 +10,11 @@ void main(){ uv0=uv; gl_Position=vec4(position.xy,1.,1.); }`
 export function stage(canvas: HTMLCanvasElement) {
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   renderer.autoClear = false
-  renderer.setClearColor(0, 0)
+  function clearReflection() {
+    renderer.setClearColor(0, 0)
+  }
+  clearReflection()
+  canvas.addEventListener('webglcontextrestored', clearReflection)
   const camera = new T.PerspectiveCamera(32, 1, 0.1, 50)
   const mirror = camera.clone()
   camera.layers.enable(1)
@@ -148,7 +152,7 @@ export function stage(canvas: HTMLCanvasElement) {
     hit.multiplyScalar(-camera.position.y / hit.y).add(camera.position)
     u.impact.value.set(hit.x, hit.z, u.time.value)
   }
-  function dispose() {
+  function releaseResources() {
     for (const root of [pool, lens, defocus, scene, glass, weather])
       root.traverse((obj) => {
         if (obj instanceof T.Mesh || obj instanceof T.Points) {
@@ -157,8 +161,16 @@ export function stage(canvas: HTMLCanvasElement) {
           if (obj instanceof T.InstancedMesh) obj.dispose()
         }
       })
-    for (const resource of [forest, noise, picture, blur, reflection, u.under.value, renderer])
+    for (const resource of [forest, noise, picture, blur, reflection, u.under.value])
       resource.dispose()
+  }
+  // Detach the old context's disposal listeners before Three uploads these assets again.
+  canvas.addEventListener('webglcontextlost', releaseResources)
+  function dispose() {
+    canvas.removeEventListener('webglcontextlost', releaseResources)
+    canvas.removeEventListener('webglcontextrestored', clearReflection)
+    releaseResources()
+    renderer.dispose()
   }
   return { u, scene, glass, weather, framing, pointer, ripple, resize, render, dispose }
 }
