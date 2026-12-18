@@ -110,6 +110,14 @@ export function stage(canvas: HTMLCanvasElement) {
     renderer.setRenderTarget(null)
     renderer.render(lens,camera)
   }
+  const hit=new T.Vector3()
+  function ripple(x:number,y:number) {
+    hit.set(2*x/canvas.clientWidth-1,1-2*y/canvas.clientHeight,.5).unproject(camera)
+    hit.sub(camera.position).normalize()
+    if(hit.y>=-.07)return
+    hit.multiplyScalar(-camera.position.y/hit.y).add(camera.position)
+    u.impact.value.set(hit.x,hit.z,u.time.value)
+  }
   function dispose() {
     for(const root of [pool,lens,defocus,scene,glass,weather]) root.traverse(obj=>{
       if(obj instanceof T.Mesh || obj instanceof T.Points) {
@@ -120,6 +128,6 @@ export function stage(canvas: HTMLCanvasElement) {
     })
     for(const resource of [forest,noise,picture,blur,reflection,u.under.value,renderer]) resource.dispose()
   }
-  return {u,scene,glass,weather,framing,pointer,resize,render,dispose}
+  return {u,scene,glass,weather,framing,pointer,ripple,resize,render,dispose}
 }
 export type Stage = ReturnType<typeof stage>

@@ -1,3 +1,5 @@
+import './style.css'
+import { controls } from './controls'
 import { atmosphere } from './atmosphere'
 import { story } from './story'
 import { stage } from './stage'
@@ -7,15 +9,24 @@ try {
   const world=stage(document.querySelector('canvas')!)
   atmosphere(world)
   const pose=story(world)
-  const observer=new ResizeObserver(()=>world.resize())
+  const ui=controls(world)
+  let resized=true
+  const observer=new ResizeObserver(()=>{resized=true})
   observer.observe(document.body)
-  world.resize()
   let frame=0, time=0, last=performance.now()
   function tick(now:number) {
-    time+=Math.min((now-last)/1000,.1)
+    const dt=Math.min((now-last)/1000,.12)
     last=now
-    pose(0,time)
-    world.render(time)
+    if(!document.hidden){
+      if(!ui.reduced())time+=dt
+      const state=ui.update(dt,time)
+      if(resized)world.resize()
+      if(resized || state.render) {
+        pose(state.position,time)
+        world.render(time)
+      }
+      resized=false
+    }
     frame=requestAnimationFrame(tick)
   }
   tick(last)
@@ -23,6 +34,7 @@ try {
   import.meta.hot?.dispose(()=>{
     cancelAnimationFrame(frame)
     observer.disconnect()
+    ui.dispose()
     world.dispose()
   })
 } catch(error) {

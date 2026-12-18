@@ -8,9 +8,45 @@
     <link rel="icon" href="/assets/pluvia.svg" />
     <title>Pluvia — Everything changes when it rains.</title>
   </head>
-  <body style="margin:0;background:#142c2b;color:ivory">
-    <canvas style="display:block;width:100%;height:100dvh" aria-label="A rain-swept pool"></canvas>
-    <p id="status" role="status" style="position:absolute;top:45%;text-align:center;width:100%">Pluvia</p>
+  <body>
+    <main>
+      <canvas aria-label="A glass boat filled with blossoms on a rain-swept pool"></canvas>
+      <p id="status" role="status">Everything changes when it rains.</p>
+      <div class="brand"><svg viewBox="10 10 108 108" aria-hidden="true"></svg>Pluvia</div>
+      <div class="playback">
+        <button id="play" aria-label="Autoplay" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10.5"/>
+            <path class="triangle" d="M10 7.6 16.2 12 10 16.4Z" fill="currentColor" stroke="none"/>
+            <path class="pause" d="M10 8v8m4-8v8" stroke-width="1.8"/>
+          </svg>
+          <span>Autoplay</span>
+        </button>
+        <button id="sound" aria-label="Sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.5" stroke-linecap="round">
+            <path d="M2 10v4"/><path d="M6 7v10"/><path d="M10 4v16"/>
+            <path d="M14 8v8"/><path d="M18 6v12"/><path d="M22 10v4"/>
+          </svg>
+          <span>Sound off</span>
+        </button>
+      </div>
+      <section aria-label="Chapters">
+        <div class="index"><span id="number">01</span><i></i>05</div>
+        <h1 aria-live="polite">The Boat</h1>
+        <div class="timeline"></div>
+      </section>
+      <div class="hint" aria-hidden="true">
+        <span class="desktop">Scroll to explore</span>
+        <span class="touch">Swipe to explore</span>
+        <svg width="16" height="18" viewBox="0 0 16 18"><path d="M8 0v16m-5-5 5 5 5-5"/></svg>
+      </div>
+      <div class="modes" role="group" aria-label="Atmosphere">
+        <span id="mood">Drizzle</span>
+        <button aria-label="Drizzle" title="Drizzle" aria-pressed="true"></button>
+        <button aria-label="Downpour" title="Downpour" aria-pressed="false"></button>
+        <button aria-label="Afterglow" title="Afterglow" aria-pressed="false"></button>
+      </div>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
