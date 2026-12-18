@@ -1,23 +1,26 @@
 // Use separate thresholds for dropping and recovering resolution. A single
 // slow frame (for example, a first shader compile) must not trigger a resize.
 export function quality() {
-  const levels=[1,.83,.69,.55]
-  let level=0, elapsed=0, frames=0, fast=0
-  function sample(seconds:number){
-    if(seconds<=0 || seconds>.32)return false
-    elapsed+=seconds
+  const levels = [1, 0.83, 0.69, 0.55]
+  let level = 0,
+    elapsed = 0,
+    frames = 0,
+    fast = 0
+  function sample(seconds: number) {
+    if (seconds <= 0 || seconds > 0.32) return false
+    elapsed += seconds
     frames++
-    if(elapsed<1.8)return false
-    const previous=level
-    const fps=frames/elapsed
-    fast=fps>53?fast+1:0
-    if(fps<29 && level<levels.length-1)level++
-    if(fast>=5 && level>0){
+    if (elapsed < 1.8) return false
+    const previous = level
+    const fps = frames / elapsed
+    fast = fps > 53 ? fast + 1 : 0
+    if (fps < 29 && level < levels.length - 1) level++
+    if (fast >= 5 && level > 0) {
       level--
-      fast=0
+      fast = 0
     }
-    frames=elapsed=0
-    return previous!==level
+    frames = elapsed = 0
+    return previous !== level
   }
-  return {sample,scale:()=>levels[level]}
+  return { sample, scale: () => levels[level] }
 }

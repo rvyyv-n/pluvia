@@ -8,38 +8,60 @@ varying vec2 uv0;
 void main(){ uv0=uv; gl_Position=vec4(position.xy,1.,1.); }`
 
 export function stage(canvas: HTMLCanvasElement) {
-  const renderer = new T.WebGLRenderer({canvas, powerPreference:'high-performance'})
-  renderer.autoClear=false
-  renderer.setClearColor(0,0)
-  const camera = new T.PerspectiveCamera(32,1,.1,50)
+  const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
+  renderer.autoClear = false
+  renderer.setClearColor(0, 0)
+  const camera = new T.PerspectiveCamera(32, 1, 0.1, 50)
   const mirror = camera.clone()
   camera.layers.enable(1)
   const scene = new T.Scene()
   const weather = new T.Scene()
   const glass = new T.Scene()
-  const picture = new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1)})
-  const blur=new T.WebGLRenderTarget(1,1,{depthBuffer:false})
-  const reflection = new T.WebGLRenderTarget(1,1,{generateMipmaps:true,minFilter:T.LinearMipMapLinearFilter})
-  const forest = grove(), noise = waveNoise()
+  const picture = new T.WebGLRenderTarget(1, 1, { depthTexture: new T.DepthTexture(1, 1) })
+  const blur = new T.WebGLRenderTarget(1, 1, { depthBuffer: false })
+  const reflection = new T.WebGLRenderTarget(1, 1, {
+    generateMipmaps: true,
+    minFilter: T.LinearMipMapLinearFilter,
+  })
+  const forest = grove(),
+    noise = waveNoise()
   const u = {
-    soft:{value:blur.texture},
-    forest:{value:forest}, noiseMap:{value:noise},
-    reflection:{value:reflection.texture}, picture:{value:picture.texture}, depth:{value:picture.depthTexture},
-    under:{value:new T.FramebufferTexture(1,1)},
-    pixel:{value:new T.Vector2()}, lens:{value:new T.Vector2()}, drift:{value:new T.Vector2()},
-    viewToWorld:{value:camera.matrixWorld}, impact:{value:new T.Vector3(0,0,-9)},
-    time:{value:0}, focus:{value:8}, shade:{value:0}, night:{value:0}, dusk:{value:0},
-    reflected:{value:0}
+    soft: { value: blur.texture },
+    forest: { value: forest },
+    noiseMap: { value: noise },
+    reflection: { value: reflection.texture },
+    picture: { value: picture.texture },
+    depth: { value: picture.depthTexture },
+    under: { value: new T.FramebufferTexture(1, 1) },
+    pixel: { value: new T.Vector2() },
+    lens: { value: new T.Vector2() },
+    drift: { value: new T.Vector2() },
+    viewToWorld: { value: camera.matrixWorld },
+    impact: { value: new T.Vector3(0, 0, -9) },
+    time: { value: 0 },
+    focus: { value: 8 },
+    shade: { value: 0 },
+    night: { value: 0 },
+    dusk: { value: 0 },
+    reflected: { value: 0 },
   }
-  function plane(fragmentShader:string) {
-    const mesh=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
-      uniforms:u,vertexShader:screen,fragmentShader,depthTest:false,depthWrite:false
-    }))
-    mesh.frustumCulled=false
+  function plane(fragmentShader: string) {
+    const mesh = new T.Mesh(
+      new T.PlaneGeometry(2, 2),
+      new T.ShaderMaterial({
+        uniforms: u,
+        vertexShader: screen,
+        fragmentShader,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    )
+    mesh.frustumCulled = false
     return mesh
   }
-  const pool=plane(poolShader), lens=plane(lensShader)
-  const defocus=plane(`
+  const pool = plane(poolShader),
+    lens = plane(lensShader)
+  const defocus = plane(`
     varying vec2 uv0;
     uniform sampler2D picture, depth;
     uniform float focus;
@@ -58,76 +80,86 @@ export function stage(canvas: HTMLCanvasElement) {
       }
       gl_FragColor=vec4(sum/16.,weight/16.);
     }`)
-  const pointer=new T.Vector2()
-  const look=new T.Vector3()
-  const framing= new T.Vector3(0,.76,0)
-  function resize(scale=1) {
-    const {clientWidth:w,clientHeight:h}=canvas
-    const ratio=Math.min(devicePixelRatio,1.8,Math.sqrt(2100000/(w*h)))*scale
-    const width=Math.max(1,Math.round(w*ratio)), height=Math.max(1,Math.round(h*ratio))
-    renderer.setSize(width,height,false)
-    picture.setSize(width,height)
-    blur.setSize(Math.ceil(width/5),Math.ceil(height/5))
-    reflection.setSize(Math.ceil(width*.54),Math.ceil(height*.54))
+  const pointer = new T.Vector2()
+  const look = new T.Vector3()
+  const framing = new T.Vector3(0, 0.76, 0)
+  function resize(scale = 1) {
+    const { clientWidth: w, clientHeight: h } = canvas
+    const ratio = Math.min(devicePixelRatio, 1.8, Math.sqrt(2100000 / (w * h))) * scale
+    const width = Math.max(1, Math.round(w * ratio)),
+      height = Math.max(1, Math.round(h * ratio))
+    renderer.setSize(width, height, false)
+    picture.setSize(width, height)
+    blur.setSize(Math.ceil(width / 5), Math.ceil(height / 5))
+    reflection.setSize(Math.ceil(width * 0.54), Math.ceil(height * 0.54))
     u.under.value.dispose()
-    u.under.value=new T.FramebufferTexture(width,height)
-    u.under.value.minFilter=u.under.value.magFilter=T.LinearFilter
-    u.pixel.value.set(1/width,1/height)
-    camera.aspect=mirror.aspect=w/h
-    camera.fov=mirror.fov=2*Math.atan(.28*Math.max(1,1.18/camera.aspect))*180/Math.PI
+    u.under.value = new T.FramebufferTexture(width, height)
+    u.under.value.minFilter = u.under.value.magFilter = T.LinearFilter
+    u.pixel.value.set(1 / width, 1 / height)
+    camera.aspect = mirror.aspect = w / h
+    camera.fov = mirror.fov =
+      (2 * Math.atan(0.28 * Math.max(1, 1.18 / camera.aspect)) * 180) / Math.PI
     camera.updateProjectionMatrix()
     mirror.updateProjectionMatrix()
-    u.lens.value.set(camera.aspect,1).multiplyScalar(Math.tan(camera.fov*Math.PI/360))
+    u.lens.value.set(camera.aspect, 1).multiplyScalar(Math.tan((camera.fov * Math.PI) / 360))
   }
-  function render(t:number) {
-    u.time.value=t
-    camera.position.set((.34*Math.sin(t*.17)+pointer.x*.2)*Math.min(1,camera.aspect),2.51+framing.x+pointer.y*.13,8+framing.z+.12*Math.cos(t*.27))
-    look.set(0,framing.y,0)
+  function render(t: number) {
+    u.time.value = t
+    camera.position.set(
+      (0.34 * Math.sin(t * 0.17) + pointer.x * 0.2) * Math.min(1, camera.aspect),
+      2.51 + framing.x + pointer.y * 0.13,
+      8 + framing.z + 0.12 * Math.cos(t * 0.27),
+    )
+    look.set(0, framing.y, 0)
     camera.lookAt(look)
-    u.focus.value=camera.position.distanceTo(look)
-    u.drift.value.set(camera.position.x*.024, pointer.y*.009)
+    u.focus.value = camera.position.distanceTo(look)
+    u.drift.value.set(camera.position.x * 0.024, pointer.y * 0.009)
     mirror.position.copy(camera.position)
-    mirror.position.y*=-1
-    mirror.lookAt(0,-look.y,0)
+    mirror.position.y *= -1
+    mirror.lookAt(0, -look.y, 0)
     renderer.setRenderTarget(reflection)
     renderer.clear()
-    u.reflected.value=1
-    renderer.render(scene,mirror)
-    renderer.render(glass,mirror)
-    u.reflected.value=0
+    u.reflected.value = 1
+    renderer.render(scene, mirror)
+    renderer.render(glass, mirror)
+    u.reflected.value = 0
     renderer.setRenderTarget(picture)
     renderer.clear()
     camera.updateMatrixWorld()
-    renderer.render(pool,camera)
-    renderer.render(scene,camera)
-    if(glass.children.length) {
+    renderer.render(pool, camera)
+    renderer.render(scene, camera)
+    if (glass.children.length) {
       renderer.copyFramebufferToTexture(u.under.value)
-      renderer.render(glass,camera)
+      renderer.render(glass, camera)
     }
-    renderer.render(weather,camera)
+    renderer.render(weather, camera)
     renderer.setRenderTarget(blur)
-    renderer.render(defocus,camera)
+    renderer.render(defocus, camera)
     renderer.setRenderTarget(null)
-    renderer.render(lens,camera)
+    renderer.render(lens, camera)
   }
-  const hit=new T.Vector3()
-  function ripple(x:number,y:number) {
-    hit.set(2*x/canvas.clientWidth-1,1-2*y/canvas.clientHeight,.5).unproject(camera)
+  const hit = new T.Vector3()
+  function ripple(x: number, y: number) {
+    hit
+      .set((2 * x) / canvas.clientWidth - 1, 1 - (2 * y) / canvas.clientHeight, 0.5)
+      .unproject(camera)
     hit.sub(camera.position).normalize()
-    if(hit.y>=-.07)return
-    hit.multiplyScalar(-camera.position.y/hit.y).add(camera.position)
-    u.impact.value.set(hit.x,hit.z,u.time.value)
+    if (hit.y >= -0.07) return
+    hit.multiplyScalar(-camera.position.y / hit.y).add(camera.position)
+    u.impact.value.set(hit.x, hit.z, u.time.value)
   }
   function dispose() {
-    for(const root of [pool,lens,defocus,scene,glass,weather]) root.traverse(obj=>{
-      if(obj instanceof T.Mesh || obj instanceof T.Points) {
-        obj.geometry.dispose()
-        obj.material.dispose()
-        if(obj instanceof T.InstancedMesh)obj.dispose()
-      }
-    })
-    for(const resource of [forest,noise,picture,blur,reflection,u.under.value,renderer]) resource.dispose()
+    for (const root of [pool, lens, defocus, scene, glass, weather])
+      root.traverse((obj) => {
+        if (obj instanceof T.Mesh || obj instanceof T.Points) {
+          obj.geometry.dispose()
+          obj.material.dispose()
+          if (obj instanceof T.InstancedMesh) obj.dispose()
+        }
+      })
+    for (const resource of [forest, noise, picture, blur, reflection, u.under.value, renderer])
+      resource.dispose()
   }
-  return {u,scene,glass,weather,framing,pointer,ripple,resize,render,dispose}
+  return { u, scene, glass, weather, framing, pointer, ripple, resize, render, dispose }
 }
 export type Stage = ReturnType<typeof stage>
