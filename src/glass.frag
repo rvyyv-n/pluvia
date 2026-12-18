@@ -35,6 +35,19 @@ void main() {
   vec3 col=mix(back*tint,env,.23+fres*.52);
   col+=tint*(.057+.2*fres)+shine+caustic*vec3(1.,.82,.54);
   col+=edge*(.4+.54*sin(r.y*13.+r.x*4.));
+  if(st.z>=4.){
+    vec3 iris=.5+.5*cos(vec3(.3,2.4,4.3)+9.*dot(n,v)+st.x*7.+st.y*4.);
+    float fluting=sin(st.x*106.+st.y*5.);
+    col=mix(col,iris,.18+.17*fres)+fres*.24;
+    if(st.z==4.)col=mix(col,back,.39);
+    if(st.z==5.)col+=.065*fluting;
+    if(st.z==7.) {
+      float scallop=sin(st.x*100.53);
+      col+=.055*fluting+smoothstep(.86,.99,st.y)*(.16+.17*scallop);
+      col=mix(col,vec3(.19,.33,.32),.31*smoothstep(.81,.87,st.y));
+    }
+    if(st.z==6.)col+=vec3(.54,.29,.08)*pow(.5+.5*sin(time*4.2),5.)*(1.-fres);
+  }
   if(st.z==2.){
     col=mix(col,env,.38)+pow(max(0.,dot(n,normalize(vec3(.4,.8,.38)))),22.)+fres*.32;
   }

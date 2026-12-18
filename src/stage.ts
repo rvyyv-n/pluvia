@@ -60,6 +60,7 @@ export function stage(canvas: HTMLCanvasElement) {
     }`)
   const pointer=new T.Vector2()
   const look=new T.Vector3()
+  const framing= new T.Vector3(0,.76,0)
   function resize(scale=1) {
     const {clientWidth:w,clientHeight:h}=canvas
     const ratio=Math.min(devicePixelRatio,1.8,Math.sqrt(2100000/(w*h)))*scale
@@ -80,8 +81,8 @@ export function stage(canvas: HTMLCanvasElement) {
   }
   function render(t:number) {
     u.time.value=t
-    camera.position.set(.34*Math.sin(t*.17)+pointer.x*.2,2.51+pointer.y*.13,8+.12*Math.cos(t*.27))
-    look.set(0,.76,0)
+    camera.position.set(.34*Math.sin(t*.17)+pointer.x*.2,2.51+framing.x+pointer.y*.13,8+framing.z+.12*Math.cos(t*.27))
+    look.set(0,framing.y,0)
     camera.lookAt(look)
     u.focus.value=camera.position.distanceTo(look)
     u.drift.value.set(camera.position.x*.024, pointer.y*.009)
@@ -119,6 +120,6 @@ export function stage(canvas: HTMLCanvasElement) {
     })
     for(const resource of [forest,noise,picture,blur,reflection,u.under.value,renderer]) resource.dispose()
   }
-  return {u,scene,glass,weather,pointer,resize,render,dispose}
+  return {u,scene,glass,weather,framing,pointer,resize,render,dispose}
 }
 export type Stage = ReturnType<typeof stage>

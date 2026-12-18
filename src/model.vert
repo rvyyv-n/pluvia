@@ -1,6 +1,6 @@
 attribute vec3 tone, param, anchor;
 varying vec3 pos, norm, tint, st, local;
-uniform float time, motion, bend;
+uniform float time, motion, bend, loss;
 
 void main() {
   vec3 p=position, n=normal;
@@ -28,6 +28,36 @@ void main() {
     n.yz=rot*n.yz;
     p+=vec3(anchor.x+sin(age*1.7+seed)*.29,5.3-age,anchor.z+cos(age*1.2+seed)*.27);
   }
+  if(motion==4.) {
+    float wave=sin(p.x*2.3-time*2.25)*.135;
+    p.z+=wave*max(.25,p.x+.8);
+    float a=(p.x+.22)*bend*1.19;
+    mat2 turn=mat2(cos(a),sin(a),-sin(a),cos(a));
+    p.xy=turn*vec2(p.x*.6,p.y)+vec2(p.x*.4,0.);
+    n.xy=turn*n.xy;
+  }
+  if(motion==5.) {
+    float beat=pow(.5+.5*sin(time*4.2),6.);
+    p.xz*=1.+.022*beat;
+    p.x+=sign(p.x)*bend*bend*.23*smoothstep(-1.,1.,p.y);
+  }
+  if(motion==6. && abs(p.x)>.068){
+    float flutter=sin(time*2.22+.57*abs(p.x));
+    float a=sign(p.x)*mix(1.5,.38+.26*flutter,bend);
+    mat2 turn=mat2(cos(a),sin(a),-sin(a),cos(a));
+    p.xz=turn*vec2(p.x-sign(p.x)*.068,p.z)+vec2(sign(p.x)*.068,0.);
+    n.xz=turn*n.xz;
+  }
+  if(motion==1. && bend>0.) {
+    float a=abs(p.x)*bend*1.02;
+    p.y+=bend*(a-.54);
+    p.xz*=1.-bend*.79;
+  }
+  if(motion==8.) {
+    p.y+=bend*(abs(p.x)*1.36+abs(p.z)*.6);
+    p.z*=1.-bend*.85;
+  }
+  if(loss>0.)p.y+=loss*.22*sin(3.*p.x+p.y*4.);
   vec4 wp=modelMatrix*vec4(p,1.);
   pos=wp.xyz;
   norm=mat3(modelMatrix)*n;
