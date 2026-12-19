@@ -4,13 +4,14 @@
 <h1 align="center">Pluvia</h1>
 <p align="center"><em>Everything changes when it rains.</em></p>
 <p align="center">
+  <a href="https://pluvia-art.pages.dev/"><strong>Experience Pluvia</strong></a> &nbsp;·&nbsp;
   <a href="#the-loop">The loop</a> &nbsp;·&nbsp;
   <a href="#controls">Controls</a> &nbsp;·&nbsp;
   <a href="#run-locally">Run locally</a> &nbsp;·&nbsp;
   <a href="#inside-the-scene">Inside the scene</a>
 </p>
 
-![The Boat in Drizzle. White and pink blossoms catch the light in the folds of a glass boat.](docs/images/boat.jpg)
+[![The Boat in Drizzle. White and pink blossoms catch the light in the folds of a glass boat.](docs/images/boat.jpg)](https://pluvia-art.pages.dev/)
 
 An interactive short set on a single rain-swept pool. Scroll through five transformations at your own pace, follow a petal backwards, or let the whole piece play in a fifty-second loop.
 
