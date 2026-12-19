@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { grove, waveNoise } from './grove'
-import poolShader from './pool.glsl?raw'
-import lensShader from './lens.glsl?raw'
+import poolShader from './shaders/pool.glsl?raw'
+import lensShader from './shaders/lens.glsl?raw'
 
 const screen = `
 varying vec2 uv0;
@@ -42,7 +42,7 @@ export function stage(canvas: HTMLCanvasElement) {
       }
       image.onload = () => load(image)
       image.onerror = () => load(forest.image)
-      image.src = '/' + name + '.webp'
+      image.src = '/courtyards/' + name + '.webp'
     })
     return { texture, loaded }
   })

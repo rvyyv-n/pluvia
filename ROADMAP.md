@@ -1,57 +1,39 @@
-# Pluvia · production notes
+# Pluvia roadmap
 
-Three local, full-screen shorts set around one flooded courtyard. Let the first line introduce a person. Keep the camera close to the water and give each story its own paper, light and sound. Reference footage stays outside this repository.
+A paper boat carries something between people in every short. Keep the painted courtyards, EB Garamond titles, quiet controls, optional sound and reversible play. The boat is the recurring character. The world around it belongs to each story.
 
-## Rendering contract
+## Delivery order
 
-- One timeline in chapter units wraps at five. All deformations and transfer paths are sampled from progress, so either direction can cross the seam. A separate clock drives rain, micro-motion and optional audio. No persistence or network services.
-- World space uses Y up, water at zero. Mirror the camera across that plane. Render the sky, pool and opaque garden before sampling their image through glass. Keep sampled textures separate from active attachments. Use one display-referred palette throughout the custom shaders.
-- One animation loop owns the renderer, seeded assets and resize path. Batch repeated geometry. Cap pixels, lower render cost under sustained load, pause hidden frames and release resources on teardown. Show a recovery message if the graphics context fails.
-- Audio starts on request. Reduced motion starts at rest with direct access to every chapter. Keep controls outside the canvas with visible keyboard focus.
+Work from the first unchecked item. Give each change a focused commit, run the checks below and record what passed before moving on. Keep experiments parked until the team chooses to start them.
 
-## Passes
+- [x] **14 · Organize the repo.** Follow the existing imports into films, objects, scene, audio and UI. Keep test assertions and old share links intact. All 13 tests, type checking and production build passed after the move.
+- [ ] **15 · Stage each script.** After 14, give Night Shift a pair of work boots and a locker that opens onto the fleet. Build the two players’ instruments for The Duet and a cardboard box, stairs and folded handoff for Moving Day. Check all six stops in both directions, especially the return to water.
+- [ ] **16 · Score the action.** After 15, tie sounds to visible gestures, sync individual keys, vary rain and preserve silence before opt-in. Check playback, reverse, pause, mute, fast seeking and switching films.
+- [ ] **17 · Publish the branch preview.** After 16, run the suite and production build, check mobile and desktop framing and push `revamp`. Verify the Cloudflare Pages branch address serves the matching build. Keep `main` on its existing release.
+- [ ] **18 · Listen and play on devices.** Once the preview is live, test touch, frame pacing, sound balance and reduced motion on physical phones and a second browser engine. Profile the entry bundle before changing loading or resolution budgets.
 
-Each pass builds on the preceding visual check.
+## Parked · Drive the boat
 
-1. Pool and light. Check reflection alignment, rain rings and focus.
-2. Boat. Check folds, flowers, glass highlights and water contact.
-3. Boat review. Inspect wide and portrait frames and revise framing and light.
-4. Transformation. Check five holds, intermediate silhouettes and both directions around the loop.
-5. Weather. Check glass, porcelain, reflections and precipitation in each mood.
-6. Interface and sound. Check touch, keys, wheel, mode changes, opt-in sound and motion preferences.
-7. Finish. Inspect timed renders, check performance and cleanup, run tests, type check and production build.
+A separate, optional way to explore each story’s courtyard after the film. Keep the film controls and share format independent. These steps are proposals for a later pass.
 
-## Courtyard films
+1. Prototype steering and coasting on the Night Shift pool. Start with keyboard and touch, a wake, bounded water and a clear return to the ending. Verify the boat never slips behind the camera.
+2. Give each courtyard its own places to visit. Try delivering paper notes to the boots, playing a melody by sailing through the keys and ferrying a small boat between the steps.
+3. Test free sailing before deciding on goals, scoring or a timer. Leave the film accessible without playing. Recheck sound opt-in and reduced motion.
 
-11. Reframe the pond as a flooded courtyard. Each story gets its own view, paper stock and light. Sample the same painted backdrop above and below the waterline. Keep one render loop and verify reflection contact, rain, scene changes and context recovery.
-12. Let a water hit launch a real folded boat. Keep up to 16 launches in world coordinates. Include the selected story in new links and read the previous sky fragments. Check taps, drag cancellation, keyboard launch and link round trips.
-13. Build three reversible shorts with independent endings. Check the cover titles, captions, final reveals and story selection on large and narrow screens, with and without sound.
+## Decision history
 
-### Courtyard verification
+| Pass | What changed | What survives |
+| --- | --- | --- |
+| 1–7 · Glass garden | Five forms in three weather palettes shared one reflective pool. | The close camera, reversible flower and droplet transfers, glass and porcelain materials, adaptive resolution and optional sound. |
+| 8–9 · Rain and travel | Streaks, impacts and rings began sharing a landing point. Continuous travel replaced wheel jumps. | Bounded input, a reversible playhead and a separate weather clock. |
+| 10 · The Moon That Fell | A boat carried the moon home and taps drew a constellation. The stars felt disconnected from the water. | The old links restore a boat for each star. Screen-fixed stars and the moon plot were retired. |
+| 11–13 · Courtyard shorts | Three original stories replaced the abstract prologue. Each gained a painted setting, paper stock, weather, music and ending. | Tap-to-sail and shareable water coordinates. New links open before the reveal. |
+| 13.1 · Titles | Replaced brush lettering with locally bundled EB Garamond. | Live type for covers, DM Sans for controls and captions. |
 
-- The new camera, surface model, story controls and score share a playhead. Checked them together in the production build. The two players in The Duet have separate stereo parts and appear as pairs of koi and butterflies. Moving Day brings back the first tenant’s paper boat. Night Shift reveals a fleet.
-- Checked all covers and endings, water hits, keyboard launches, drag cancellation, wheel reversal, reduced motion, opt-in audio, replay and simulated WebGL recovery. Verified that copied links reopen at the chosen cover with boats intact and that earlier links still reach the ending. Checked layouts from 320 × 568 through desktop, including 844 × 390 landscape.
-- Watched a complete autoplay run of The Duet in Chrome. All ten lines appeared in order. The browser reported no script or shader errors. The shared preview sometimes stalled while drawing or resizing. Local Chrome rendered the opening and ending smoothly in short samples.
-- Thirteen tests, type checking and production build passed. The entry bundle still triggers a size warning. Next check physical phones, audio balance on headphones and playback on browser engines beyond Chromium before further tuning.
+The [earlier production notes](docs/history.md) preserve the original checks, past trade-offs and first three editions.
 
-## Second edition
+## Playback contract
 
-8. Rain. Give each streak, rebound and ring one seeded landing time and point. Accumulate signed slopes in a bounded offscreen map before shading the pool. Reuse the weather clock, including during reverse travel. Check all three moods, context recovery and frame cost.
-9. Travel. Keep unwrapped position and velocity in one simulation. Limit queued input, leave fractional progress intact and let the visitor override playback. Test wheel bursts, reversals, holds, keyboard and touch across the seam.
-10. Experience. Give the boat a fallen moon to carry home. A painted prologue leads to the five forms, then the empty boat returns under the visitor's constellation. Keep only coordinates in share links. Check keyboard, touch, portrait layout, sound opt-in and reduced motion together after rain and travel.
+The film selection owns the cast. One position drives camera, paper, props, captions and musical timing. The ambient clock may move rain and idle details independently. Repeat a position after reversing and the same objects must be there. Keep all geometry under the existing scene or glass roots so the mirror and context recovery work. Build meshes once. Use bounded instances for launches and leave serialization unchanged.
 
-The rain and motion design review called for stable impact points, independent additive channels and cancelling queued momentum on reversal. The spring tests cover fractional rests, direction changes, interrupted playback and bounded travel.
-
-## Second edition verification
-
-- Reproduced a single wheel tick advancing from the koi to the chrysalis in the first edition. The new player stayed on the koi and travelled back with the opposite input.
-- Inspected the painted opening, the five forms and the return to the boat in the shared browser. Checked layouts at 1440 × 900, 1280 × 800, 844 × 390, 390 × 844 and 320 × 568. Reloaded a seven-star link and checked graphics recovery after simulated context loss.
-- Nine tests and the production build passed. Vite still warns about the entry bundle size. Frame pacing varied in the shared preview. Profile on physical phones and integrated graphics before tuning the next quality pass.
-
-## First edition verification
-
-- Checked the Drizzle boat in wide and portrait frames. Corrected the reflection alpha, focus near the lens, rotating petals and composition on narrow displays.
-- Inspected the five resting forms, a sequence of 25 transition frames and all three atmospheres. Revised the tail, shell split, wing opening and last petal. Captured the gallery from the local rendering.
-- Ran the loop in desktop Chrome at 1440 × 900 through the return to the boat. Verified wheel, keyboard, chapter jumps, touch emulation, mode switching, audio opt-in and reduced motion. Checked control bounds at 320 × 568, 390 × 844, 844 × 390, 768 × 1024 and 1440 × 900.
-- Compared still frames before and after simulated WebGL context loss. The captures matched byte for byte. The browser interaction check finished without warnings or errors.
-- A clean install, timeline and resolution tests, type check and production build passed. Vite warns about the size of the single entry bundle. GitHub Actions, physical mobile hardware and other browser engines remain unverified.
+Check `npm test` and `npm run build` on each pass. Inspect a restored link, a narrow screen, a wide screen, mute and rewind, then the published build. If a preview fails, keep production untouched and use the previous successful preview while fixing the branch.

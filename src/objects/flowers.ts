@@ -1,4 +1,4 @@
-import { type Point, Surface, V, color, cos, sin, PI, tau } from './model'
+import { type Point, Surface, V, color, cos, sin, PI, tau } from '../scene/model'
 
 export const gold = color(0xe4ab54),
   stem = color(0x64804a)

@@ -97,9 +97,11 @@ Every push runs the tests and build in GitHub Actions, then deploys to Cloudflar
 
 ## Inside the scene
 
-- **Sculptures.** [Parametric surfaces](src/model.ts) form the folds, petals and fins. The [butterfly](src/glasswing.ts) uses a curved outline for each wing, with veins and flowers placed along the same surface.
-- **Light and water.** A [mirrored camera](src/stage.ts) captures the sculptures. A [shared rain event](src/rain.glsl) places a falling drop, its splash and its waves. The [pool shader](src/pool.glsl) uses the combined slopes to distort the reflection. The [glass shader](src/glass.frag) refracts a separate copy of the scene.
-- **Motion.** [One timeline](src/story.ts) drives the poses, camera and paths of the droplets. Rain, drifting petals and the pulse inside the chrysalis use a separate clock.
-- **Sound.** [Web Audio](src/sound.ts) layers rain, individual splashes and two synthesised pianos. The two sides of the courtyard answer each other in stereo. No recordings are streamed.
+See the [roadmap](ROADMAP.md) for the delivery order and parked ideas. Film scripts, direction and timing live in `src/films`. Models live in `src/objects`, rendering and shaders in `src/scene`, synthesized sound in `src/audio`, and controls, links and styles in `src/ui`. The three paintings live in `public/courtyards`.
+
+- **Sculptures.** [Parametric surfaces](src/scene/model.ts) form the folds, petals and fins. The [butterfly](src/objects/glasswing.ts) uses a curved outline for each wing, with veins and flowers placed along the same surface.
+- **Light and water.** A [mirrored camera](src/scene/stage.ts) captures the sculptures. A [shared rain event](src/scene/shaders/rain.glsl) places a falling drop, its splash and its waves. The [pool shader](src/scene/shaders/pool.glsl) uses the combined slopes to distort the reflection. The [glass shader](src/scene/shaders/glass.frag) refracts a separate copy of the scene.
+- **Motion.** [One timeline](src/films/story.ts) drives the poses, camera and paths of the droplets. Rain, drifting petals and the pulse inside the chrysalis use a separate clock.
+- **Sound.** [Web Audio](src/audio/sound.ts) layers rain, individual splashes and two synthesised pianos. The two sides of the courtyard answer each other in stereo. No recordings are streamed.
 
 Built with TypeScript, Three.js, GLSL and Vite. The titles use EB Garamond. Captions and controls use DM Sans. Both fonts are bundled locally and the build includes the dependency licenses in `third-party.txt`.

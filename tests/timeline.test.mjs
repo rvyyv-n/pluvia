@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { frame, chapters, wrap, transport, end } from '../src/timeline.ts'
-import { quality } from '../src/quality.ts'
+import { frame, chapters, wrap, transport, end } from '../src/films/timeline.ts'
+import { quality } from '../src/scene/quality.ts'
 
 test('each chapter holds on both sides of its centre, including the seam', () => {
   for (let i = 0; i < chapters.length; i++) {

@@ -2,12 +2,12 @@ import * as T from 'three'
 import type { Stage } from './stage'
 import { random } from './grove'
 import { sculpture, color, Surface, V, sin, cos, tau } from './model'
-import { flower, petal, rose, cream, blush } from './flowers'
-import vertexShader from './mist.vert?raw'
-import fragmentShader from './mist.frag?raw'
-import rain from './rain.glsl?raw'
-import rings from './rings.vert?raw'
-import slopes from './rings.frag?raw'
+import { flower, petal, rose, cream, blush } from '../objects/flowers'
+import vertexShader from './shaders/mist.vert?raw'
+import fragmentShader from './shaders/mist.frag?raw'
+import rain from './shaders/rain.glsl?raw'
+import rings from './shaders/rings.vert?raw'
+import slopes from './shaders/rings.frag?raw'
 
 export function atmosphere(world: Stage) {
   const r = random(921)

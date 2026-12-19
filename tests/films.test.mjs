@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { films, lineAt } from '../src/films.ts'
-import { end, transport } from '../src/timeline.ts'
-import { filmHash, readFilm } from '../src/sky.ts'
+import { films, lineAt } from '../src/films/scripts.ts'
+import { end, transport } from '../src/films/timeline.ts'
+import { filmHash, readFilm } from '../src/ui/links.ts'
 
 test('each film opens without revealing its ending and restores world-space launches', () => {
   for (const [i] of films.entries()) {

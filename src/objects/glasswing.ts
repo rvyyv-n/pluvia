@@ -1,7 +1,7 @@
 import { CatmullRomCurve3 } from 'three'
-import { sculpture, Surface, V, color, sin, cos, PI, tau, type Point } from './model'
-import type { Stage } from './stage'
-import { random } from './grove'
+import { sculpture, Surface, V, color, sin, cos, PI, tau, type Point } from '../scene/model'
+import type { Stage } from '../scene/stage'
+import { random } from '../scene/grove'
 import { gold, cream, flower, leaf, blush, rose } from './flowers'
 
 export function glasswing(world: Stage) {

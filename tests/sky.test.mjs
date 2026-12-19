@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readSky } from '../src/sky.ts'
+import { readSky } from '../src/ui/links.ts'
 
 test('shared skies restore ordered star positions and the selected weather', () => {
   assert.deepEqual(readSky('#sky=1esptru6gnrsm4n'), {

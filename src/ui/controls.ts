@@ -1,9 +1,9 @@
-import logo from '../assets/pluvia.svg?raw'
-import { chapters, end, transport } from './timeline'
-import { readFilm, filmHash } from './sky'
-import { films, lineAt } from './films'
-import { soundtrack } from './sound'
-import type { Stage } from './stage'
+import logo from '../../assets/pluvia.svg?raw'
+import { chapters, end, transport } from '../films/timeline'
+import { readFilm, filmHash } from './links'
+import { films, lineAt } from '../films/scripts'
+import { soundtrack } from '../audio/sound'
+import type { Stage } from '../scene/stage'
 
 const descriptions = [
   'A folded paper boat in a flooded courtyard',

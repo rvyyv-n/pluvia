@@ -1,9 +1,9 @@
 import * as T from 'three'
-import { smooth } from './timeline'
-import { random } from './grove'
-import { sculpture, Surface, V, sin, cos, tau } from './model'
+import { smooth } from '../films/timeline'
+import { random } from '../scene/grove'
+import { sculpture, Surface, V, sin, cos, tau } from '../scene/model'
 import { cream, blush, rose, flower, petal } from './flowers'
-import type { Stage } from './stage'
+import type { Stage } from '../scene/stage'
 
 export function bloom(world: Stage) {
   const field = sculpture(world, 7)

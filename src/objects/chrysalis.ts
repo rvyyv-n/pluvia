@@ -1,6 +1,6 @@
-import { sculpture, Surface, V, color, sin, cos, PI, tau } from './model'
-import type { Stage } from './stage'
-import { random } from './grove'
+import { sculpture, Surface, V, color, sin, cos, PI, tau } from '../scene/model'
+import type { Stage } from '../scene/stage'
+import { random } from '../scene/grove'
 import { gold, cream, flower, blush } from './flowers'
 
 export function chrysalis(world: Stage) {

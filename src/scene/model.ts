@@ -1,8 +1,8 @@
 import * as T from 'three'
 import type { Stage } from './stage'
-import vertexShader from './model.vert?raw'
-import crystal from './glass.frag?raw'
-import garden from './garden.frag?raw'
+import vertexShader from './shaders/model.vert?raw'
+import crystal from './shaders/glass.frag?raw'
+import garden from './shaders/garden.frag?raw'
 
 export const { sin, cos, PI } = Math
 export const tau = 2 * PI

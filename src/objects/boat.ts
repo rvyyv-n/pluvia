@@ -1,8 +1,8 @@
 import * as T from 'three'
-import { sculpture, V, color, type Point, Surface, sin, cos } from './model'
-import type { Stage } from './stage'
-import { random } from './grove'
-import { smooth } from './timeline'
+import { sculpture, V, color, type Point, Surface, sin, cos } from '../scene/model'
+import type { Stage } from '../scene/stage'
+import { random } from '../scene/grove'
+import { smooth } from '../films/timeline'
 
 // Each fold has its own normals and a thin unprinted edge.
 function paper(steps: number) {

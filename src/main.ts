@@ -1,10 +1,10 @@
-import './style.css'
-import { controls } from './controls'
-import { atmosphere } from './atmosphere'
-import { story } from './story'
-import { quality } from './quality'
-import { stage } from './stage'
-import { smooth } from './timeline'
+import './ui/style.css'
+import { controls } from './ui/controls'
+import { atmosphere } from './scene/atmosphere'
+import { story } from './films/story'
+import { quality } from './scene/quality'
+import { stage } from './scene/stage'
+import { smooth } from './films/timeline'
 
 const status = document.querySelector<HTMLElement>('#status')!
 try {

@@ -1,14 +1,14 @@
 import * as T from 'three'
-import { boat, fleet } from './boat'
-import { koi } from './koi'
-import { chrysalis } from './chrysalis'
-import { glasswing } from './glasswing'
-import { bloom } from './bloom'
-import { random } from './grove'
+import { boat, fleet } from '../objects/boat'
+import { koi } from '../objects/koi'
+import { chrysalis } from '../objects/chrysalis'
+import { glasswing } from '../objects/glasswing'
+import { bloom } from '../objects/bloom'
+import { random } from '../scene/grove'
 import { frame, smooth } from './timeline'
-import { sculpture, Surface, V, sin, cos, tau, color, type Sculpture } from './model'
-import { petal } from './flowers'
-import type { Stage } from './stage'
+import { sculpture, Surface, V, sin, cos, tau, color, type Sculpture } from '../scene/model'
+import { petal } from '../objects/flowers'
+import type { Stage } from '../scene/stage'
 
 function fragments(world: Stage, forms: Sculpture[]) {
   const r = random(621)
