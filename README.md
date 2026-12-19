@@ -72,6 +72,8 @@ npm run preview
 
 The tests cover timeline boundaries, reverse travel and adaptive resolution. The production build type-checks the project and writes a static site to `dist/`. Set `SITE_ORIGIN` to the final HTTPS origin at build time for absolute social image URLs. The [share image](public/pluvia.jpg) also fits GitHub’s repository preview.
 
+Every push runs the tests and build in GitHub Actions, then deploys to Cloudflare Pages. Pushes to `main` update [pluvia-art.pages.dev](https://pluvia-art.pages.dev/), and other branches get their own preview address. The workflow needs `CLOUDFLARE_API_TOKEN` (Account → Cloudflare Pages → Edit) and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+
 ## Inside the scene
 
 - **Sculptures.** [Parametric surfaces](src/model.ts) form the folds, petals and fins. The [butterfly](src/glasswing.ts) uses a curved outline for each wing, with veins and flowers placed along the same surface.

@@ -1,9 +1,13 @@
-name: Check Pluvia
+name: Check and deploy Pluvia
 
 on: [push, pull_request]
 
 permissions:
   contents: read
+
+concurrency:
+  group: pluvia-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -17,3 +21,28 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          SITE_ORIGIN: https://pluvia-art.pages.dev
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+      url: ${{ steps.pages.outputs.deployment-url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+      - id: pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=pluvia-art --branch=${{ github.ref_name }} --commit-hash=${{ github.sha }}
