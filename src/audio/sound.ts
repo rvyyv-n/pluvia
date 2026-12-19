@@ -1,58 +1,26 @@
-import { DUET } from '../films/score'
-// Synthesized rain beds and courtyard piano, created only after a user gesture.
-
-type Voice = {
-  at: number
-  freq: number
-  vel: number
-  dur: number
-  pan: number
-  warmth: number
-}
-
-// D major pentatonic across three registers: no semitone or tritone clashes.
-const A2 = 110.0,
-  B2 = 123.47,
-  D3 = 146.83,
-  E3 = 164.81,
-  Fs3 = 185.0,
-  A3 = 220.0,
-  B3 = 246.94,
-  D4 = 293.66,
-  E4 = 329.63,
-  Fs4 = 369.99,
-  A4 = 440.0,
-  B4 = 493.88,
-  D5 = 587.33,
-  E5 = 659.25,
-  Fs5 = 739.99
-
-const SPARKLE_NOTES = [D4, E4, Fs4, A4, B4, D5]
-
-const NIGHT_CUES: readonly (readonly [number, number])[] = [
-  [D3, A3],
-  [B2, Fs3],
-  [A2, E3],
-  [D3, A3],
-  [B2, Fs3],
-  [E3, B3],
-  [D3, A3],
-]
-
-const AUTUMN_CUES: readonly (readonly [number, number])[] = [
-  [D4, A4],
-  [E4, B4],
-  [Fs4, D5],
-  [A3, E4],
-  [B3, Fs4],
-  [D4, A4],
-  [D3, Fs4],
-]
+import { notes, metronome } from '../films/score'
+import { audibleTravel, crossed, effects, type Effect } from './cues'
 
 // Mode 0: The Duet, Mode 1: Night Shift, Mode 2: Moving Day
 const MODES = [
-  { spray: 0.044, sprayHz: 2500, wash: 0.095, washHz: 680, rumble: 0.012, patter: 0.52, dropMix: 0.55 },
-  { spray: 0.118, sprayHz: 3400, wash: 0.215, washHz: 940, rumble: 0.19, patter: 0.22, dropMix: 0.48 },
+  {
+    spray: 0.044,
+    sprayHz: 2500,
+    wash: 0.095,
+    washHz: 680,
+    rumble: 0.012,
+    patter: 0.39,
+    dropMix: 0.31,
+  },
+  {
+    spray: 0.088,
+    sprayHz: 2850,
+    wash: 0.18,
+    washHz: 940,
+    rumble: 0.19,
+    patter: 0.18,
+    dropMix: 0.21,
+  },
   { spray: 0.028, sprayHz: 2050, wash: 0.064, washHz: 520, rumble: 0, patter: 0.78, dropMix: 0.35 },
 ] as const
 
@@ -62,17 +30,6 @@ const PARTIALS: readonly (readonly [number, number, number])[] = [
   [3, 0.14, 0.32],
   [4, 0.05, 0.18],
 ]
-
-function stageOf(position: number) {
-  const p = Math.max(0, Math.min(6, position))
-  if (p < 0.8) return 0
-  if (p < 1.8) return 1
-  if (p < 2.8) return 2
-  if (p < 3.8) return 3
-  if (p < 4.8) return 4
-  if (p < 5.65) return 5
-  return 6
-}
 
 export function soundtrack() {
   const ctx = new AudioContext()
@@ -101,7 +58,7 @@ export function soundtrack() {
     for (let i = 0; i < noiseLen; i++) out[i] = nextPink()
     for (let i = 0; i < fade; i++) {
       const k = i / fade
-      out[noiseLen - fade + i] = out[noiseLen - fade + i] * (1 - k) + out[i] * k
+      out[i] = nextPink() * (1 - k) + out[i] * k
     }
   }
 
@@ -167,22 +124,23 @@ export function soundtrack() {
     osc.stop(t0 + 0.095)
   }
 
-  function tap(at: number, amp: number, panVal: number, hz: number) {
+  function tap(at: number, amp: number, panVal: number, hz: number, duration = 0.028, sweep = 1) {
     const t0 = Math.max(ctx.currentTime, at)
     const src = ctx.createBufferSource()
     src.buffer = noise
     const filter = ctx.createBiquadFilter()
     filter.type = 'bandpass'
-    filter.frequency.value = hz
-    filter.Q.value = 2.6
+    filter.frequency.setValueAtTime(hz, t0)
+    filter.frequency.exponentialRampToValueAtTime(hz * sweep, t0 + duration)
+    filter.Q.value = duration > 0.06 ? 0.85 : 2.6
     const env = ctx.createGain()
     const pan = ctx.createStereoPanner()
     pan.pan.value = panVal
     env.gain.setValueAtTime(0.00001, t0)
     env.gain.linearRampToValueAtTime(amp, t0 + 0.0025)
-    env.gain.exponentialRampToValueAtTime(0.00001, t0 + 0.028)
+    env.gain.exponentialRampToValueAtTime(0.00001, t0 + duration)
     src.connect(filter).connect(env).connect(pan).connect(master)
-    src.start(t0, Math.random() * 5.8, 0.035)
+    src.start(t0, Math.random() * 5, duration + 0.005)
   }
 
   function piano(freq: number, vel: number, dur: number, panVal: number, at: number, warmth = 1) {
@@ -238,13 +196,9 @@ export function soundtrack() {
   let playing = false
   let disposed = false
   let bedsSet = false
-  let playedStage = -1
-  let pendingStage = -1
-  let stageAt = 0
-  let lastTrigger = -10
+  let previous = -1
   let nextPatter = 0
   let nextGust = -1
-  const queue: Voice[] = []
 
   function applyWeather(m: number) {
     const cfg = MODES[m]
@@ -264,69 +218,73 @@ export function soundtrack() {
     if (disposed) return
     const nextMode = m === 1 ? 1 : m === 2 ? 2 : 0
     if (nextMode !== mode) {
-      queue.length = 0
-      playedStage = -1
-      pendingStage = -1
+      previous = -1
       nextGust = -1
     }
     mode = nextMode
     applyWeather(mode)
   }
 
-  function enqueueDuet(stage: number, start: number) {
-    queue.length = 0
-    for (const [offset, freq, vel, dur, side] of DUET[stage]) {
-      queue.push({
-        at: start + offset,
-        freq,
-        vel,
-        dur,
-        pan: side < 0 ? -0.52 : 0.54,
-        warmth: side < 0 ? 0.88 : 1.06,
-      })
+  function effect(kind: Effect, pan: number, now: number) {
+    switch (kind) {
+      case 'boot':
+      case 'step':
+      case 'carton':
+        tap(now, 0.62, pan, kind === 'boot' ? 155 : 234, 0.32, 0.46)
+        tap(now + 0.026, 0.23, pan, kind === 'carton' ? 1120 : 560, 0.145, 0.6)
+        break
+      case 'peel':
+        tap(now, 0.18, pan, 1600, 0.46, 2.8)
+        for (let i = 0; i < 19; i++)
+          tap(now + i * 0.016, 0.08 + Math.random() * 0.14, pan, i * 126 + 950, 0.041)
+        tap(now + 0.31, 0.37, pan, 940, 0.09)
+        break
+      case 'fold':
+        tap(now, 0.18, pan, 2800, 0.29, 0.28)
+        tap(now + 0.093, 0.13, pan, 1540, 0.19, 2.9)
+        tap(now + 0.185, 0.21, pan, 1110, 0.063)
+        break
+      case 'splash':
+        tap(now, 0.21, pan, 1950, 0.35, 0.28)
+        for (let i = 0; i < 5; i++) drop(now + 0.047 * i, 0.017 - i * 0.002, pan + i * 0.045)
+        break
+      case 'flutter':
+        for (let i = 0; i < 3; i++) tap(now + 0.136 * i, 0.091, pan + i * 0.09, 1170, 0.148, 2.2)
+        break
+      case 'latch':
+        tap(now, 0.45, pan, 860, 0.105)
+        tap(now + 0.085, 0.27, pan, 3100, 0.066)
+        piano(761, 0.16, 0.43, pan, now + 0.085)
+        piano(1182, 0.115, 0.37, pan, now + 0.104)
+        tap(now + 0.18, 0.13, pan, 410, 0.61, 2.2)
     }
-    queue.sort((a, b) => a.at - b.at)
   }
 
-  function update(t: number, position: number) {
+  function update(t: number, position: number, dt: number) {
     if (disposed || !playing || ctx.state !== 'running') return
     const now = ctx.currentTime
-
-    // Drain due piano voices with a short sample-accurate lookahead (no JS timers).
-    while (queue.length && queue[0].at <= now + 0.06) {
-      const v = queue.shift()!
-      piano(v.freq, v.vel, v.dur, v.pan, v.at, v.warmth)
-    }
-
-    const stage = stageOf(position)
-    if (stage !== pendingStage) {
-      pendingStage = stage
-      stageAt = now
-    }
-    if (stage !== playedStage && now - stageAt >= 0.22 && now - lastTrigger >= 0.7) {
-      const initial = playedStage === -1
-      playedStage = stage
-      lastTrigger = now
+    if (audibleTravel(previous, position, dt)) {
       if (mode === 0) {
-        enqueueDuet(stage, now + 0.08)
-      } else if (!initial && mode === 1) {
-        const [a, b] = NIGHT_CUES[stage]
-        const pan = (stage % 2 ? 1 : -1) * 0.24
-        queue.length = 0
-        queue.push(
-          { at: now + 0.08, freq: a, vel: 0.11, dur: 3.6, pan, warmth: 0.52 },
-          { at: now + 0.24, freq: b, vel: 0.09, dur: 3.3, pan: -pan, warmth: 0.52 },
-        )
-      } else if (!initial && mode === 2) {
-        const [a, b] = AUTUMN_CUES[stage]
-        const pan = (stage % 2 ? 1 : -1) * 0.3
-        queue.length = 0
-        queue.push(
-          { at: now + 0.08, freq: a, vel: 0.15, dur: 3.0, pan, warmth: 0.72 },
-          { at: now + 0.23, freq: b, vel: 0.13, dur: 3.1, pan: pan * 0.4, warmth: 0.76 },
-        )
+        for (const note of notes) {
+          if (crossed(previous, position, note.at))
+            piano(
+              note.frequency,
+              note.velocity,
+              note.duration,
+              note.side * 0.53,
+              now,
+              note.side < 0 ? 0.88 : 1.06,
+            )
+        }
+        const tick = Math.round(metronome(position))
+        if (position > 0.36 && position < 5.48 && tick !== Math.round(metronome(previous)))
+          tap(now, 0.092, -0.13, tick % 2 ? 1210 : 1730, 0.053)
+      }
+      for (const [at, kind, pan] of effects[mode]) {
+        if (crossed(previous, position, at)) effect(kind, pan, now)
       }
     }
+    previous = position
 
     // Subtle grounded rain patter (pool drops + muted wet-surface taps).
     if (now >= nextPatter) {
@@ -351,7 +309,7 @@ export function soundtrack() {
         nextGust = t + 14 + Math.random() * 10
         rumble.gain.setTargetAtTime(0.42, now, 0.36)
         rumble.gain.setTargetAtTime(MODES[1].rumble, now + 0.72, 1.55)
-        spray.gain.setTargetAtTime(0.152, now, 0.42)
+        spray.gain.setTargetAtTime(0.116, now, 0.42)
         spray.gain.setTargetAtTime(MODES[1].spray, now + 0.85, 1.75)
       }
     }
@@ -368,27 +326,24 @@ export function soundtrack() {
       nextPatter = now + 0.25
       master.gain.setTargetAtTime(0.68, now, 0.18)
     } else {
-      queue.length = 0
+      previous = -1
       master.gain.setTargetAtTime(0, now, 0.12)
     }
   }
 
-  function sparkle(x: number) {
+  function splash(x: number) {
     if (disposed || !playing || ctx.state !== 'running') return
     const now = ctx.currentTime
     const nx = Math.max(0, Math.min(1, x))
     const pan = (nx * 2 - 1) * 0.65
-    const freq = SPARKLE_NOTES[Math.min(SPARKLE_NOTES.length - 1, Math.floor(nx * SPARKLE_NOTES.length))]
-    drop(now + 0.005, 0.012, pan)
-    piano(freq, 0.15, 1.9, pan, now + 0.01, 0.78)
+    effect('splash', pan, now)
   }
 
   function dispose() {
     disposed = true
     playing = false
-    queue.length = 0
     return ctx.state === 'closed' ? Promise.resolve() : ctx.close()
   }
 
-  return { play, weather, update, sparkle, dispose }
+  return { play, weather, update, splash, dispose }
 }

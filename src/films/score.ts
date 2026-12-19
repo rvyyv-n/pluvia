@@ -13,7 +13,7 @@ const D3 = 146.83,
 // [offsetSec, freq, velocity, duration, side (-1 left neighbor, 1 right neighbor)]
 type Step = readonly [number, number, number, number, -1 | 1]
 
-export const DUET: readonly (readonly Step[])[] = [
+const DUET: readonly (readonly Step[])[] = [
   // 0: Opening — left neighbor tries the opening fragment, hesitates, tries again
   [
     [0.15, E4, 0.25, 1.5, -1],
@@ -136,7 +136,10 @@ export function keyDepth(frequency: number, p: number) {
   }
   return depth
 }
-export function pendulumAngle(p: number) {
+export function metronome(p: number) {
   const tempo = Math.min(4.32, p) + Math.max(0, p - 4.88)
-  return 0.39 * Math.sin(((tempo - 0.33) * 9 * Math.PI) / 0.48)
+  return ((tempo - 0.33) * 9) / 0.48
+}
+export function pendulumAngle(p: number) {
+  return 0.39 * Math.sin(metronome(p) * Math.PI)
 }

@@ -127,7 +127,7 @@ export function controls(world: Stage) {
     if (world.launches.length >= 16) world.launches.shift()
     world.launches.push({ x: hit.x, z: hit.z, born: world.u.time.value })
     get('#launch span').textContent = 'Launch another boat'
-    if (enabled) audio?.sparkle(x / innerWidth)
+    if (enabled) audio?.splash(x / innerWidth)
   }
   click('#launch', () => cast(innerWidth * (0.25 + Math.random() * 0.5), innerHeight * 0.75))
   window.addEventListener('keydown', (e) => {
@@ -207,7 +207,7 @@ export function controls(world: Stage) {
       if (player.playing && !reduced()) caption.animate({ opacity: [0, 1] }, 410)
     }
     nav.style.setProperty('--progress', String(Math.max(0, (p - 1) / chapters.length)))
-    if (enabled) audio?.update(time, p)
+    if (enabled) audio?.update(time, p, dt)
     return p
   }
   function dispose() {
