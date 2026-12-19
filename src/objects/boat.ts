@@ -91,7 +91,9 @@ export function fleet(world: Stage) {
     if (film === 1 && p > 1.53 && p < 5.47) {
       const reply = smooth(1.53, 1.95, p) * (1 - smooth(4.19, 4.36, p)) + smooth(4.88, 5.21, p)
       const x = 1.41 - 2.72 * smooth(2.85, 3.53, p) + 3.22 * smooth(4.36, 5.39, p)
-      place(x, 1.5, 0.35 * reply, -0.58)
+      // Pass behind the first player when the two boats exchange sides.
+      const crossing = smooth(2.73, 3.05, p) * (1 - smooth(3.41, 3.73, p))
+      place(x, 1.5 - 1.04 * crossing, 0.35 * reply, -0.58)
     }
     if (p >= 5.47) {
       const n = film === 0 ? 32 : 1

@@ -1,7 +1,7 @@
 varying vec2 uv0;
 uniform sampler2D picture, depth, soft;
 uniform vec2 pixel;
-uniform float focus, time, wide;
+uniform float focus, time, wide, night, dusk;
 
 void main() {
   vec2 p=uv0;
@@ -21,7 +21,8 @@ void main() {
     b=texture2D(soft,p)+texture2D(soft,p+d)+texture2D(soft,p-d);
     d.x*=-1.;
     b=(b+texture2D(soft,p+d)+texture2D(soft,p-d))*.2;
-    c=mix(c,b.rgb,(1.-wide)*max(smoothstep(.015,.4,b.a),radius*.86));
+    float aperture=.09+.91*night+.53*dusk;
+    c=mix(c,b.rgb,aperture*(1.-wide)*max(smoothstep(.015,.4,b.a),radius*.86));
     b.rgb=mix(b.rgb,aa,wide);
   }
   vec3 light=texture2D(picture,p+pixel*2.).rgb;

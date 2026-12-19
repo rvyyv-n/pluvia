@@ -3,6 +3,7 @@
 </p>
 <h1 align="center">Pluvia</h1>
 <p align="center">
+  <a href="https://revamp.pluvia-art.pages.dev/"><strong>Play the revamp preview</strong></a> &nbsp;·&nbsp;
   <a href="#the-films">The films</a> &nbsp;·&nbsp;
   <a href="#controls">Controls</a> &nbsp;·&nbsp;
   <a href="#run-locally">Run locally</a> &nbsp;·&nbsp;
@@ -19,9 +20,9 @@ Three short pieces of fiction take place in the same flooded courtyard. Each las
 - **The Duet** begins when a piano student hears someone else struggling with bar fourteen. Try it with headphones.
 - **Moving Day** follows a departing tenant who recognises the step where the new kid is crying.
 
-Each film starts with a different sheet of paper. The boat becomes a koi, a chrysalis, a butterfly and a raft of blossoms before folding back into a boat. The camera follows the same water in both directions. Tap it to put another boat in the story.
+Each film starts with a different sheet of paper. In Night Shift, a notebook boat carries the child’s drawings into a world of glass fish, wings and flowers. In The Duet, two boats folded from sheet music trade places at a working keyboard. In Moving Day, a scrap of packing paper finds its way back to a familiar step. Tap the water to add a boat of your own.
 
-![Two glass koi answering one another across the pool in The Duet.](docs/images/duet.jpg)
+![Two paper boats at a keyboard in The Duet.](docs/images/duet.jpg)
 
 <details>
 <summary>See the ending of Night Shift</summary>

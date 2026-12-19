@@ -38,6 +38,7 @@ export function controls(world: Stage) {
   }
   function home() {
     player = transport()
+    main.dataset.scene = 'opening'
   }
   click('#begin', () => player.play(true))
   click('#replay', () => player.play(true, true))
@@ -102,7 +103,7 @@ export function controls(world: Stage) {
   })
   document.addEventListener('visibilitychange', () => audio?.play(enabled && !document.hidden), { signal })
   media.addEventListener('change', () => {
-    if (reduced()) player.play(false)
+    if (reduced() && player.playing) player.play(false)
     pointer.set(0, 0)
   }, { signal })
 

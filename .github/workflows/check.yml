@@ -22,7 +22,7 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          SITE_ORIGIN: https://pluvia-art.pages.dev
+          SITE_ORIGIN: ${{ github.ref_name == 'revamp' && 'https://revamp.pluvia-art.pages.dev' || 'https://pluvia-art.pages.dev' }}
       - uses: actions/upload-artifact@v4
         with:
           name: site

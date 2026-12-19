@@ -72,7 +72,7 @@ export function musicProps(world: Stage, { box, oval, label }: Workshop) {
     const solo = interval(p, 1.2, 1.78, 2.42, 2.92)
     const silence = interval(p, 4.27, 4.42, 4.87, 5.06)
     board.rotation.y = 0.32 * Math.cos(p * 2.8)
-    board.position.z = -0.66 + 0.53 * solo
+    board.position.z = -1.02 - 0.46 * solo
     keys.position.y = 0.61 + 0.13 * solo
     pendulum.rotation.z = pendulumAngle(p) * (1 - silence)
     clock.position.x = -0.96 + 1.94 * solo + 0.99 * smooth(2.72, 3.67, p)
