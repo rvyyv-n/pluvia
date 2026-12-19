@@ -51,7 +51,7 @@ Three atmospheres can take over at any point. **Drizzle** brings clear glass, sa
 | Hide or restore the interface | H, or Escape to restore |
 | Hear the rain | Select the waveform |
 
-Sound starts off. With reduced motion enabled, the pool stays still and chapter changes are immediate. Autoplay remains available by choice.
+Sound starts off. Autoplay starts on, and scrolling, swiping or the arrow keys move through the film without stopping it. With reduced motion enabled, autoplay starts off, the weather slows and the camera stops following the cursor, while chapter changes still animate.
 
 ## Run locally
 

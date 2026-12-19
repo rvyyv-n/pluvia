@@ -40,16 +40,12 @@ try {
     const dt = Math.min(elapsed, 0.12)
     last = now
     if (!document.hidden && !lost) {
-      if (!ui.reduced()) {
-        time += dt
-        if (resolution.sample(elapsed)) resized = true
-      }
-      const state = ui.update(dt, time)
+      time += ui.reduced() ? dt * 0.35 : dt
+      if (resolution.sample(elapsed)) resized = true
+      const position = ui.update(dt, time)
       if (resized) world.resize(resolution.scale())
-      if (resized || state.render) {
-        pose(state.position, time)
-        world.render(time)
-      }
+      pose(position, time)
+      world.render(time)
       resized = false
     }
     frame = requestAnimationFrame(tick)

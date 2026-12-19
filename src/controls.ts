@@ -35,25 +35,24 @@ export function controls(world: Stage) {
     mood = 0
   let audio: ReturnType<typeof soundtrack> | undefined
   let snap = 0,
-    dirty = true,
-    lastWheel = 0,
     previous = -1
   const pointer = world.pointer.clone()
-  const reduced = () => media.matches && !auto
+  // Reduced motion calms the scene (slower weather, no parallax, no autoplay
+  // by default) instead of freezing it, so user-driven travel still animates.
+  const reduced = () => media.matches
   function autoplay(on: boolean) {
     auto = on
     clearTimeout(snap)
     target = position
     play.setAttribute('aria-pressed', String(on))
-    if (on) hint.classList.add('used')
-    dirty = true
   }
+  autoplay(!reduced())
+  // Travel never cancels autoplay: playback continues from wherever the
+  // visitor scrolls, swipes or steps to.
   function seek(to: number) {
-    if (auto) autoplay(false)
     clearTimeout(snap)
     hint.classList.add('used')
     target = to
-    dirty = true
   }
   function step(dir: number) {
     seek(Math.round(target) + dir)
@@ -77,12 +76,18 @@ export function controls(world: Stage) {
         mood = i
         mode.textContent = button.title
         audio?.weather(mood)
-        dirty = true
       },
       { signal },
     ),
   )
-  play.addEventListener('click', () => autoplay(!auto), { signal })
+  play.addEventListener(
+    'click',
+    () => {
+      autoplay(!auto)
+      hint.classList.add('used')
+    },
+    { signal },
+  )
   sound.addEventListener(
     'click',
     () => {
@@ -99,15 +104,13 @@ export function controls(world: Stage) {
     'visibilitychange',
     () => {
       audio?.play(enabled && !document.hidden)
-      dirty = true
     },
     { signal },
   )
   media.addEventListener(
     'change',
     () => {
-      autoplay(false)
-      seek(Math.round(position))
+      autoplay(!reduced())
       pointer.set(0, 0)
     },
     { signal },
@@ -123,7 +126,10 @@ export function controls(world: Stage) {
       } else if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) step(1)
       else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) step(-1)
       else if (e.key === 'Home') seek(position + wrap(-position + 2.5) - 2.5)
-      else if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) autoplay(!auto)
+      else if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) {
+        autoplay(!auto)
+        hint.classList.add('used')
+      }
       else return
       e.preventDefault()
     },
@@ -137,24 +143,19 @@ export function controls(world: Stage) {
       const delta =
         (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode ? 24 : 1)
       if (!delta) return
-      if (reduced()) {
-        if (!lastWheel || e.timeStamp - lastWheel > 225) step(Math.sign(delta))
-      } else {
-        const travel = Math.min(0.52, Math.abs(delta) / 420)
-        const dir = Math.sign(delta)
-        seek(target + dir * travel)
-        snap = window.setTimeout(() => {
-          const nearest = Math.round(target)
-          seek(
-            Math.abs(target - nearest) < 0.065
-              ? nearest
-              : dir > 0
-                ? Math.ceil(target)
-                : Math.floor(target),
-          )
-        }, 195)
-      }
-      lastWheel = e.timeStamp
+      const travel = Math.min(0.52, Math.abs(delta) / 420)
+      const dir = Math.sign(delta)
+      seek(target + dir * travel)
+      snap = window.setTimeout(() => {
+        const nearest = Math.round(target)
+        seek(
+          Math.abs(target - nearest) < 0.065
+            ? nearest
+            : dir > 0
+              ? Math.ceil(target)
+              : Math.floor(target),
+        )
+      }, 195)
     },
     { signal, passive: false },
   )
@@ -165,7 +166,7 @@ export function controls(world: Stage) {
       if (!e.isPrimary) return
       canvas.setPointerCapture(e.pointerId)
       drag = { x: e.clientX, y: e.clientY, start: position }
-      if (!reduced()) world.ripple(e.clientX, e.clientY)
+      world.ripple(e.clientX, e.clientY)
     },
     { signal },
   )
@@ -184,8 +185,7 @@ export function controls(world: Stage) {
           1,
           Math.abs(delta) / Math.min(innerHeight * 0.51, innerWidth * 0.73),
         )
-        if (!reduced() || amount > 0.15)
-          seek(drag.start + Math.sign(delta) * (reduced() ? 1 : amount))
+        seek(drag.start + Math.sign(delta) * amount)
       }
     },
     { signal },
@@ -204,12 +204,11 @@ export function controls(world: Stage) {
   canvas.addEventListener('pointerleave', () => pointer.set(0, 0), { signal })
 
   function update(dt: number, time: number) {
-    const resting = reduced()
-    const ease = resting ? 1 : 1 - Math.exp(-dt * (drag ? 12 : 2.8))
-    if (auto) target += dt / 10
-    position += auto ? target - position : (target - position) * ease
+    const ease = 1 - Math.exp(-dt * (drag ? 12 : 2.8))
+    if (auto && !drag) target += dt / 10
+    position += (target - position) * ease
     if (Math.abs(position - target) < 0.0001) position = target
-    world.pointer.lerp(pointer, resting ? 1 : 1 - Math.exp(-dt * 2.8))
+    world.pointer.lerp(pointer, 1 - Math.exp(-dt * 2.8))
     const { night, dusk } = world.u
     night.value += (Number(mood === 1) - night.value) * ease
     dusk.value += (Number(mood === 2) - dusk.value) * ease
@@ -231,9 +230,7 @@ export function controls(world: Stage) {
       }
     previous = progress
     if (enabled) audio?.update(active, time)
-    const render = dirty || !resting
-    dirty = false
-    return { position, render }
+    return position
   }
   function dispose() {
     clearTimeout(snap)
