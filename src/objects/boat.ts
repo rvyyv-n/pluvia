@@ -5,15 +5,17 @@ import { random } from '../scene/grove'
 import { smooth } from '../films/timeline'
 
 // Each fold has its own normals and a thin unprinted edge.
-function paper(steps: number) {
+export function paper(steps: number) {
   const sheet = new Surface()
   function fold(a: Point, b: Point, c: Point, shade: number) {
-    const ab = b.clone().sub(a), ac = c.clone().sub(a)
+    const ab = b.clone().sub(a),
+      ac = c.clone().sub(a)
     const normal = ab.clone().cross(ac).normalize()
     const tint = color(shade)
     for (let j = 0, k = sheet.length; j <= steps; j++) {
       for (let i = 0; i <= steps - j; i++, k++) {
-        const u = i / steps, v = j / steps
+        const u = i / steps,
+          v = j / steps
         const p = a.clone().addScaledVector(ab, u).addScaledVector(ac, v)
         const bow = sin(u * Math.PI) * sin(v * Math.PI) * sin((u + v) * Math.PI)
         sheet.vertex(p.addScaledVector(normal, bow * 0.044), tint, u, v, 8)
@@ -71,29 +73,32 @@ export function fleet(world: Stage) {
       size: 0.12 + 0.16 * r(),
     }
   })
-  return (p: number, time: number, reduced: boolean) => {
+  return (p: number, time: number, reduced: boolean, film: number) => {
     let count = 0
     function place(x: number, z: number, size: number, phase: number) {
       const t = reduced ? 0 : time
       const wave = t * 0.8 + phase
-      tmp.position.set(x + sin(wave * 0.7) * 0.15, size * 0.04 * sin(wave * 2), z + cos(wave) * 0.093)
+      tmp.position.set(
+        x + sin(wave * 0.7) * 0.15,
+        size * 0.04 * sin(wave * 2),
+        z + cos(wave) * 0.093,
+      )
       tmp.rotation.set(0.057 * sin(wave), phase + sin(wave * 0.6) * 0.31, 0.058 * cos(wave))
       tmp.scale.setScalar(size)
       tmp.updateMatrix()
       mesh.setMatrixAt(count++, tmp.matrix)
     }
-    // The boat the previous tenant left on the step returns in the flashback.
-    if (world.u.dusk.value > 0.5 && p > 1.98 && p < 3.35) {
-      const arrival = smooth(1.98, 2.48, p)
-      const departure = smooth(2.96, 3.35, p)
-      place(-3.7 + 2.1 * arrival + departure, -1.37, 0.36 * arrival * (1 - departure), -0.5)
+    if (film === 1 && p > 1.53 && p < 5.47) {
+      const reply = smooth(1.53, 1.95, p) * (1 - smooth(4.19, 4.36, p)) + smooth(4.88, 5.21, p)
+      const x = 1.41 - 2.72 * smooth(2.85, 3.53, p) + 3.22 * smooth(4.36, 5.39, p)
+      place(x, 1.5, 0.35 * reply, -0.58)
     }
-    if (p > 5.47) {
-      const n = world.u.night.value > 0.5 ? 32 : 1
+    if (p >= 5.47) {
+      const n = film === 0 ? 32 : 1
       for (let i = 0; i < n; i++) {
         const a = flotilla[i]
         const f = smooth(5.47 + i * 0.009, 5.71 + i * 0.009, p)
-        if (n === 1) place(1.91, 1.77, 0.41 * f, -0.58)
+        if (n === 1) place(1.91, 1.5 + 0.27 * f, film === 1 ? 0.35 + 0.06 * f : 0.41 * f, -0.58)
         else place(a.x * (2 - f), a.z, a.size * f, i * 2.37)
       }
     }

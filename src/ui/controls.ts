@@ -6,12 +6,9 @@ import { soundtrack } from '../audio/sound'
 import type { Stage } from '../scene/stage'
 
 const descriptions = [
-  'A folded paper boat in a flooded courtyard',
-  'A koi with flowing fins and flowers under its scales',
-  'A crystal chrysalis lit by a quiet pulse',
-  'A butterfly with botanical veins and iridescent wings',
-  'A raft of floating blossoms surrounding one white flower',
-  'Paper boats drifting together on the water',
+  ['Work boots', 'A fish named Dad', 'The cocoon', 'First flight', 'The last shift', 'The locker'],
+  ['Bar fourteen', 'The reply', 'Slow practice', 'Taking turns', 'A perfect answer', 'Same page'],
+  ['Box eleven', 'The steps', 'The first boat', 'Folding paper', 'The handoff', 'Two boats'],
 ]
 
 export function controls(world: Stage) {
@@ -62,6 +59,11 @@ export function controls(world: Stage) {
     film = (index + films.length) % films.length
     const story = films[film]
     title.textContent = story.title
+    stops.forEach((stop,i) => {
+      stop.title = descriptions[film][i]
+      stop.setAttribute('aria-label', stop.title)
+    })
+    active = -1
     get('#number').textContent = '0' + (film + 1)
     get('#intro').textContent = story.intro
     get('#closing').textContent = story.ending
@@ -196,10 +198,7 @@ export function controls(world: Stage) {
       stops.forEach((b, i) =>
         i === active ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'),
       )
-      const pair = mood === 0 && (active === 1 || active === 3)
-      canvas.setAttribute('aria-label', pair
-        ? active === 1 ? 'Two glass koi face each other' : 'Two butterflies open their wings together'
-        : descriptions[active])
+      canvas.setAttribute('aria-label', descriptions[film][active])
     }
     const line = lineAt(p)
     if (beat !== line) {
@@ -217,5 +216,5 @@ export function controls(world: Stage) {
     nav.replaceChildren()
     void audio?.dispose()
   }
-  return { update, reduced, dispose }
+  return { update, reduced, dispose, get film() { return film } }
 }

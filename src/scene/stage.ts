@@ -69,6 +69,7 @@ export function stage(canvas: HTMLCanvasElement) {
     impacts: { value: Array.from({ length: 4 }, () => new T.Vector3(0, 0, -9)) },
     time: { value: 0 },
     focus: { value: 8 },
+    boatPose: { value: new T.Vector4() },
     shade: { value: 0 },
     night: { value: 1 },
     dusk: { value: 0 },
@@ -149,6 +150,7 @@ export function stage(canvas: HTMLCanvasElement) {
     look.set(-offset, framing.y + u.wide.value * portrait * 2, 0)
     camera.lookAt(look)
     u.focus.value = camera.position.distanceTo(look)
+    u.focus.value += Math.min(1.55, Math.max(0, -u.boatPose.value.z)) * u.dusk.value
     u.drift.value.set((camera.position.x + offset) * 0.041, pointer.y * 0.013)
     mirror.position.copy(camera.position)
     mirror.position.y *= -1

@@ -47,7 +47,7 @@ try {
       if (resolution.sample(elapsed)) resized = true
       const position = ui.update(dt, time)
       if (resized) world.resize(resolution.scale())
-      pose(position, time, ui.reduced())
+      pose(position, time, ui.reduced(), ui.film)
       const reveal = ui.reduced() ? 0 : (1 - smooth(0, 2200, now - opened)) * (1 - smooth(0, 0.5, position))
       world.render(time, reveal)
       resized = false

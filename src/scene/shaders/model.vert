@@ -51,9 +51,10 @@ void main() {
     n.xz=turn*n.xz;
   }
   if(motion==1. && bend>0.) {
-    float a=abs(p.x)*bend*1.02;
-    p.y+=bend*(a-.54);
-    p.xz*=1.-bend*.79;
+    float open=smoothstep(.0,1.,bend);
+    float flap=sign(p.z)*max(0.,1.-abs(p.x)*.42);
+    p.z+=flap*open*(1.36-p.y*.41);
+    p.y=mix(p.y,.04+.1*abs(p.z),open);
   }
   if(motion==8.) {
     p.y+=bend*(abs(p.x)*1.36+abs(p.z)*.6);

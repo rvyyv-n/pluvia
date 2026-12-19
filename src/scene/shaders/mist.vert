@@ -1,4 +1,5 @@
 uniform float shade,focus;
+uniform vec4 boatPose;
 varying vec4 light;
 varying float kind;
 void main(){
@@ -40,8 +41,8 @@ void main(){
     kind=1.;
     float pulse=.56+.44*sin(time*(.46+f)+seed.x*27.);
     if(gl_InstanceID<DROPS+110){
-      p=vec3((seed.x-.5)*3.1,.21+seed.y*.89,(seed.z-.39)*.86);
-      size=vec2(.042+.15*pow(f,4.));
+      p=boatPose.xyz+boatPose.w*vec3((seed.x-.5)*3.1,.21+seed.y*.89,(seed.z-.39)*.86);
+      size=vec2((.042+.15*pow(f,4.))*boatPose.w);
       light=vec4(1.,.56,.14,pulse*shade);
     } else {
       p.y=mod(p.y*.84+time*.039,4.);

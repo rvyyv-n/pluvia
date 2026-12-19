@@ -1,6 +1,7 @@
 varying vec2 uv0;
 uniform sampler2D shift, piano, moving, noiseMap, reflection, slopes;
 uniform float wide;
+uniform vec4 boatPose;
 uniform mat4 viewToWorld;
 uniform vec2 lens, drift;
 uniform vec3 impacts[4];
@@ -65,9 +66,11 @@ void main() {
         sparkle+=length(wake);
       }
     }
-    float d=length(p*vec2(.56,1.1));
+    vec2 relative=p-boatPose.xz;
+    float d=length(relative*vec2(.56,1.1))/boatPose.w;
     rip*=1.+.15*night;
-    n+=rip*1.28+normalize(p+.0001)*sin(d*23.-time*1.5)*exp(-abs(d-1.1)*2.)*.24;
+    float contact=1.-smoothstep(.05,.46,boatPose.y);
+    n+=rip*1.28+normalize(relative+.0001)*sin(d*23.-time*1.5)*exp(-abs(d-1.1)*2.)*.24*contact;
     float far=smoothstep(10.,26.,dist);
     vec2 offset=n*vec2(.046,.085)*(1.-far*.5)*(1.+night*.42);
     vec2 ref=vec2(x,.19+(horizon-uv.y)*height)+offset*vec2(.42,.93);
@@ -75,7 +78,7 @@ void main() {
     vec3 pool=env*mix(vec3(.65,.75,.84),vec3(.93,.96,1.),far);
     pool+=vec3(.005,.036,.045)+env*env*.23;
     pool+=vec3(.63,.82,.94)*max(0.,dot(rip,vec2(.48,-.84))-.065)*.67;
-    pool*=1.-shade*.69*exp(-d*d*1.62);
+    pool*=1.-shade*.69*exp(-d*d*1.62)*contact;
     vec2 coord=uv+offset*vec2(.45,.46)*(.4+3.5*abs(uv.y-.35));
     vec4 mirror=texture2D(reflection,vec2(coord.x,1.-coord.y),.8+abs(uv.y-.35)*5.);
     float f=clamp(.67+night*.21+n.y*.49,.25,.94);
