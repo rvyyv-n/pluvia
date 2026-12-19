@@ -1,5 +1,6 @@
 @import '@fontsource/dm-sans/latin-500.css';
 @import '@fontsource/dm-sans/latin-700.css';
+@import '@fontsource/eb-garamond/latin-400.css';
 
 :root {
   font: 500 14px/1.4 'DM Sans', sans-serif;
@@ -110,23 +111,23 @@ header button { pointer-events: auto }
 [data-scene='film'] .film button,
 [data-scene='ending'] .ending :is(button,input) { pointer-events: auto }
 .opening {
+  container-type: inline-size;
   top: 48%;
   left: calc(var(--x) + 1.6vw);
   width: min(38vw,70dvh);
   transform: translateY(-50%);
 }
 h1 {
-  width: 110%;
-  margin-left: -5%;
-  aspect-ratio: 3;
-  background: var(--paper);
-  mask: url('/titles.webp') center var(--row, 0%) / 100% 300% no-repeat luminance;
-  color: transparent;
-  text-shadow: none;
-  font-size: 0;
+  margin-left: -.035em;
+  color: var(--paper);
+  font: 400 22cqi/1.08 'EB Garamond', Georgia, serif;
+  letter-spacing: -.04em;
+  word-spacing: .035em;
+  white-space: nowrap;
+  text-shadow: 0 .03em .26em #020d1480;
 }
 #intro {
-  margin: 1.7dvh 0 3.6dvh;
+  margin: 5cqi 0 3.6dvh;
   text-wrap: balance;
   font-size: clamp(17px,1.56vw,27px);
   letter-spacing: -.02em;
@@ -220,7 +221,7 @@ main:has(#status[hidden]) { animation: reveal 1.15s ease-out }
   header { gap: 14px }
   .brand { font-size: 23px }
   .opening { width: min(80vw,47dvh); top: 15%; transform: none }
-  #intro { margin: 1dvh 0 2.2dvh; font-size: clamp(16px,4.3vw,22px) }
+  #intro { margin-bottom: 2.2dvh; font-size: clamp(16px,4.3vw,22px) }
   main::before { background: linear-gradient(155deg,#00131b9c, transparent 69%) }
   .film, .ending { bottom: calc(var(--bottom) + 6dvh) }
   .film p, .ending p { font-size: clamp(17px,4.9vw,27px) }
@@ -243,7 +244,7 @@ main:has(#status[hidden]) { animation: reveal 1.15s ease-out }
 }
 @media (max-height: 540px) {
   :root { --x: 4vw; --y: 2dvh }
-  #intro { margin: 1dvh 0 2dvh; font-size: 15px }
+  #intro { margin-bottom: 2dvh; font-size: 15px }
   #begin, #another { min-height: 40px; padding: 0 18px }
   .film p, .ending p { font-size: 17px }
   nav { width: max(195px,41vw) }

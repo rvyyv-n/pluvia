@@ -25,7 +25,7 @@ Each pass builds on the preceding visual check.
 
 11. Reframe the pond as a flooded courtyard. Each story gets its own view, paper stock and light. Sample the same painted backdrop above and below the waterline. Keep one render loop and verify reflection contact, rain, scene changes and context recovery.
 12. Let a water hit launch a real folded boat. Keep up to 16 launches in world coordinates. Include the selected story in new links and read the previous sky fragments. Check taps, drag cancellation, keyboard launch and link round trips.
-13. Build three reversible shorts with independent endings. Check the hand-lettered covers, captions, final reveals and story selection on large and narrow screens, with and without sound.
+13. Build three reversible shorts with independent endings. Check the cover titles, captions, final reveals and story selection on large and narrow screens, with and without sound.
 
 ### Courtyard verification
 

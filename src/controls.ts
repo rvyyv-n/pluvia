@@ -62,7 +62,6 @@ export function controls(world: Stage) {
     film = (index + films.length) % films.length
     const story = films[film]
     title.textContent = story.title
-    title.style.setProperty('--row', film * 50 + '%')
     get('#number').textContent = '0' + (film + 1)
     get('#intro').textContent = story.intro
     get('#closing').textContent = story.ending

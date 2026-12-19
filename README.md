@@ -102,4 +102,4 @@ Every push runs the tests and build in GitHub Actions, then deploys to Cloudflar
 - **Motion.** [One timeline](src/story.ts) drives the poses, camera and paths of the droplets. Rain, drifting petals and the pulse inside the chrysalis use a separate clock.
 - **Sound.** [Web Audio](src/sound.ts) layers rain, individual splashes and two synthesised pianos. The two sides of the courtyard answer each other in stereo. No recordings are streamed.
 
-Built with TypeScript, Three.js, GLSL and Vite. The titles use custom brush lettering. Captions and controls use locally bundled DM Sans. The build includes the dependency licenses in `third-party.txt`.
+Built with TypeScript, Three.js, GLSL and Vite. The titles use EB Garamond. Captions and controls use DM Sans. Both fonts are bundled locally and the build includes the dependency licenses in `third-party.txt`.
