@@ -1,13 +1,15 @@
 // Use separate thresholds for dropping and recovering resolution. A single
 // slow frame (for example, a first shader compile) must not trigger a resize.
+// Frames up to a second still count: ignoring them hid the worst stalls on
+// weak GPUs. Longer gaps are tab switches or pauses, not rendering cost.
 export function quality() {
-  const levels = [1, 0.83, 0.69, 0.55]
+  const levels = [1, 0.83, 0.69, 0.55, 0.45]
   let level = 0,
     elapsed = 0,
     frames = 0,
     fast = 0
   function sample(seconds: number) {
-    if (seconds <= 0 || seconds > 0.32) return false
+    if (seconds <= 0 || seconds > 1) return false
     elapsed += seconds
     frames++
     if (elapsed < 1.8) return false
