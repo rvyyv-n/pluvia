@@ -5,6 +5,9 @@ import { sculpture, color, Surface, V, sin, cos, tau } from './model'
 import { leaf, flower, petal, rose, cream, blush } from './flowers'
 import vertexShader from './mist.vert?raw'
 import fragmentShader from './mist.frag?raw'
+import rain from './rain.glsl?raw'
+import rings from './rings.vert?raw'
+import slopes from './rings.frag?raw'
 
 export function atmosphere(world: Stage) {
   const r = random(921)
@@ -107,13 +110,15 @@ export function atmosphere(world: Stage) {
   geometry.index = quad.index
   geometry.attributes = quad.attributes
   const seeds = []
-  for (let i = 0; i < 2400; i++) seeds.push(r(), r(), r(), r())
+  const drops = 3100
+  for (let i = 0; i < drops + 600; i++) seeds.push(r(), r(), r(), r())
   geometry.setAttribute('seed', new T.InstancedBufferAttribute(new Float32Array(seeds), 4))
   const mist = new T.Mesh(
     geometry,
     new T.ShaderMaterial({
       uniforms: world.u,
-      vertexShader,
+      defines: { DROPS: drops },
+      vertexShader: rain + vertexShader,
       fragmentShader,
       depthWrite: false,
       transparent: true,
@@ -122,4 +127,21 @@ export function atmosphere(world: Stage) {
   )
   mist.frustumCulled = false
   world.weather.add(mist)
+  const waves = new T.Mesh(
+    geometry,
+    new T.ShaderMaterial({
+      uniforms: world.u,
+      defines: { DROPS: drops },
+      vertexShader: rain + rings,
+      fragmentShader: slopes,
+      depthTest: false,
+      depthWrite: false,
+      transparent: true,
+      blending: T.CustomBlending,
+      blendSrc: T.OneFactor,
+      blendDst: T.OneFactor,
+    }),
+  )
+  waves.frustumCulled = false
+  world.rings.add(waves)
 }

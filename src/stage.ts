@@ -20,6 +20,8 @@ export function stage(canvas: HTMLCanvasElement) {
   camera.layers.enable(1)
   const scene = new T.Scene()
   const weather = new T.Scene()
+  const rings = new T.Scene()
+  const slopes = new T.WebGLRenderTarget(1024, 1024, { depthBuffer: false })
   const glass = new T.Scene()
   const picture = new T.WebGLRenderTarget(1, 1, { depthTexture: new T.DepthTexture(1, 1) })
   const blur = new T.WebGLRenderTarget(1, 1, { depthBuffer: false })
@@ -30,6 +32,7 @@ export function stage(canvas: HTMLCanvasElement) {
   const forest = grove(),
     noise = waveNoise()
   const u = {
+    slopes: { value: slopes.texture },
     soft: { value: blur.texture },
     forest: { value: forest },
     noiseMap: { value: noise },
@@ -121,6 +124,9 @@ export function stage(canvas: HTMLCanvasElement) {
     mirror.position.copy(camera.position)
     mirror.position.y *= -1
     mirror.lookAt(0, -look.y, 0)
+    renderer.setRenderTarget(slopes)
+    renderer.clear()
+    renderer.render(rings, camera)
     renderer.setRenderTarget(reflection)
     renderer.clear()
     u.reflected.value = 1
@@ -153,7 +159,7 @@ export function stage(canvas: HTMLCanvasElement) {
     u.impact.value.set(hit.x, hit.z, u.time.value)
   }
   function releaseResources() {
-    for (const root of [pool, lens, defocus, scene, glass, weather])
+    for (const root of [pool, lens, defocus, scene, glass, weather, rings])
       root.traverse((obj) => {
         if (obj instanceof T.Mesh || obj instanceof T.Points) {
           obj.geometry.dispose()
@@ -161,7 +167,7 @@ export function stage(canvas: HTMLCanvasElement) {
           if (obj instanceof T.InstancedMesh) obj.dispose()
         }
       })
-    for (const resource of [forest, noise, picture, blur, reflection, u.under.value])
+    for (const resource of [forest, noise, picture, blur, reflection, slopes, u.under.value])
       resource.dispose()
   }
   // Detach the old context's disposal listeners before Three uploads these assets again.
@@ -172,6 +178,6 @@ export function stage(canvas: HTMLCanvasElement) {
     releaseResources()
     renderer.dispose()
   }
-  return { u, scene, glass, weather, framing, pointer, ripple, resize, render, dispose }
+  return { u, scene, glass, weather, rings, framing, pointer, ripple, resize, render, dispose }
 }
 export type Stage = ReturnType<typeof stage>

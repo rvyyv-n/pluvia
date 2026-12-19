@@ -21,7 +21,13 @@ Each pass builds on the preceding visual check.
 6. Interface and sound. Check touch, keys, wheel, mode changes, opt-in sound and motion preferences.
 7. Finish. Inspect timed renders, check performance and cleanup, run tests, type check and production build.
 
-## Local verification
+## Second edition
+
+8. Rain. Give each streak, rebound and ring one seeded landing time and point. Accumulate signed slopes in a bounded offscreen map before shading the pool. Reuse the weather clock, including during reverse travel. Check all three moods, context recovery and frame cost.
+9. Travel. Keep unwrapped position and velocity in one simulation. Limit queued input, leave fractional progress intact and let the visitor override playback. Test wheel bursts, reversals, holds, keyboard and touch across the seam.
+10. Experience. Build the invitation and ending around the same five forms. Check keyboard, touch, portrait layout, sound opt-in and reduced motion together after rain and travel.
+
+## First edition verification
 
 - Checked the Drizzle boat in wide and portrait frames. Corrected the reflection alpha, focus near the lens, rotating petals and composition on narrow displays.
 - Inspected the five resting forms, a sequence of 25 transition frames and all three atmospheres. Revised the tail, shell split, wing opening and last petal. Captured the gallery from the local rendering.

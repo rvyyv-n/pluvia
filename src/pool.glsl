@@ -1,15 +1,9 @@
 varying vec2 uv0;
-uniform sampler2D forest, noiseMap, reflection;
+uniform sampler2D forest, noiseMap, reflection, slopes;
 uniform mat4 viewToWorld;
 uniform vec2 lens, drift;
 uniform vec3 impact;
 uniform float time, night, dusk, shade;
-
-vec2 hash(vec2 p){
-  vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
-  q+=dot(q,q.yzx+33.33);
-  return fract((q.xx+q.yz)*q.zy);
-}
 
 vec2 waves(vec2 p){
   return texture2D(noiseMap,p/256.).xy-.5;
@@ -20,14 +14,6 @@ vec2 ring(vec2 p,float age){
   float a=d-age*.47;
   float band=exp(-abs(a)*34.)+exp(-abs(a+.065)*25.)*.44;
   return p/(d+.004)*cos(a*103.)*band*(1.-smoothstep(.04,.88,age))*smoothstep(0.,.055,age);
-}
-
-vec2 rain(vec2 p,float t){
-  vec2 cell=floor(p);
-  vec2 h=hash(cell);
-  float phase=t+h.x*32.;
-  vec2 center=hash(cell+floor(phase))*.45+.275;
-  return ring(fract(p)-center,fract(phase));
 }
 
 vec3 sky(vec2 uv,float flash) {
@@ -60,11 +46,11 @@ void main() {
     n+=waves(p*vec2(11.,26.)+t)*.23;
     n+=waves(p*vec2(34.,77.)-t*2.)*.135;
     n+=waves(p*vec2(97.,153.)+t*3.)*.073;
-    vec2 rip=rain(p*.72,t*1.3)+rain(p*1.14+21.,t*1.65);
-    if(night>.01) rip+=rain(p*1.81,t*2.1)*night;
+    vec4 wave=texture2D(slopes,(p+vec2(0.,2.))/16.+.5);
+    vec2 rip=(wave.xy-wave.zw)*1.75;
     rip+=ring((p-impact.xy)*.4,(time-impact.z)*.49)*1.4;
     float d=length(p*vec2(.56,1.1));
-    rip*=1.+.28*night-.77*dusk;
+    rip*=1.+.15*night;
     n+=rip*1.28+normalize(p+.0001)*sin(d*23.-time*1.5)*exp(-abs(d-1.1)*2.)*.24;
     float far=smoothstep(8.,19.,dist);
     vec2 offset=n*vec2(.046,.085)*(1.-far*.5)*(1.+night*.42);
@@ -77,7 +63,7 @@ void main() {
     pool=mix(pool,env*vec3(.45,.57,.87),night);
     pool+=mix(vec3(1.,.8,.51),vec3(.32,.62,1.),night)*sun*(.13+glint*.79);
     pool+=vec3(.26,.12,.08)*dusk*(1.-far)*.4;
-    pool+=vec3(.58,.76,.73)*max(0.,length(rip)-.18)*.49;
+    pool+=vec3(.63,.82,.94)*max(0.,dot(rip,vec2(.48,-.84))-.065)*.67;
     pool*=1.-shade*.69*exp(-d*d*1.62);
     vec2 coord=uv+offset*vec2(.45,.46)*(.4+3.5*abs(uv.y-.35));
     vec4 mirror=texture2D(reflection,vec2(coord.x,1.-coord.y),.8+abs(uv.y-.35)*5.);
