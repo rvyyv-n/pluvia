@@ -25,7 +25,9 @@ Each pass builds on the preceding visual check.
 
 8. Rain. Give each streak, rebound and ring one seeded landing time and point. Accumulate signed slopes in a bounded offscreen map before shading the pool. Reuse the weather clock, including during reverse travel. Check all three moods, context recovery and frame cost.
 9. Travel. Keep unwrapped position and velocity in one simulation. Limit queued input, leave fractional progress intact and let the visitor override playback. Test wheel bursts, reversals, holds, keyboard and touch across the seam.
-10. Experience. Build the invitation and ending around the same five forms. Check keyboard, touch, portrait layout, sound opt-in and reduced motion together after rain and travel.
+10. Experience. Give the boat a fallen moon to carry home. A painted prologue leads to the five forms, then the empty boat returns under the visitor's constellation. Keep only coordinates in share links. Check keyboard, touch, portrait layout, sound opt-in and reduced motion together after rain and travel.
+
+The rain and motion design review called for stable impact points, independent additive channels and cancelling queued momentum on reversal. The spring tests cover fractional rests, direction changes, interrupted playback and bounded travel.
 
 ## First edition verification
 

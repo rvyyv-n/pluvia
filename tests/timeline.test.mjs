@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { frame, chapters, wrap } from '../src/timeline.ts'
+import { frame, chapters, wrap, transport, end } from '../src/timeline.ts'
 import { quality } from '../src/quality.ts'
 
 test('each chapter holds on both sides of its centre, including the seam', () => {
@@ -48,4 +48,49 @@ test('severe stalls lower resolution, but long pauses do not', () => {
   const idle = quality()
   for (let i = 0; i < 20; i++) idle.sample(3)
   assert.equal(idle.scale(), 1)
+})
+
+test('short wheel travel stays fractional and reversing cancels queued momentum', () => {
+  const player = transport(1)
+  player.scrub(0.14)
+  for (let i = 0; i < 120; i++) player.tick(1 / 60)
+  assert.equal(player.position, 1 + 0.14)
+  for (let i = 0; i < 40; i++) player.scrub(0.24)
+  for (let i = 0; i < 12; i++) player.tick(1 / 60)
+  const before = player.position
+  player.scrub(-0.04)
+  assert.ok(player.tick(1 / 60) < before)
+  for (let i = 0; i < 120; i++) player.tick(1 / 60)
+  assert.equal(player.position, before - 0.04)
+})
+
+test('long seeks remain bounded even with frame stalls and stop at the ending', () => {
+  const player = transport()
+  player.seek(100)
+  for (let i = 0; i < 100; i++) {
+    const p = player.position
+    const next = player.tick(0.12)
+    assert.ok(next >= p && next - p < 0.16)
+  }
+  assert.equal(player.position, end)
+  player.play(true)
+  assert.equal(player.position, 0)
+  for (let i = 0; i < 3600; i++) player.tick(1 / 60)
+  assert.equal(player.position, end)
+  assert.equal(player.playing, false)
+})
+
+test('autoplay yields to a gesture, then resumes from the scrubbed frame', () => {
+  const player = transport(2)
+  player.play(true)
+  player.scrub(-0.3)
+  for (let i = 0; i < 120; i++) player.tick(1 / 60, true)
+  assert.equal(player.position, 1.7)
+  for (let i = 0; i < 60; i++) player.tick(1 / 60)
+  assert.equal(player.position, 1.7)
+  for (let i = 0; i < 60; i++) player.tick(1 / 60)
+  assert.ok(player.position > 1.7)
+  player.play(false)
+  const paused = player.position
+  assert.equal(player.tick(0.1), paused)
 })

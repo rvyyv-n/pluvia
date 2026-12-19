@@ -11,3 +11,57 @@ export function frame(position: number) {
   const blend = smooth(0.16, 0.84, p - from)
   return { from, to, blend, active: blend < 0.5 ? from : to }
 }
+
+// The prologue and epilogue frame one turn of the reversible sculpture loop.
+export const end = chapters.length + 1
+const clamp = (p: number) => Math.max(0, Math.min(end, p))
+
+export function transport(start = 0) {
+  let position = clamp(start)
+  let target = position
+  let velocity = 0
+  let playing = false
+  let hold = 0
+
+  function play(on: boolean) {
+    playing = on
+    hold = velocity = 0
+    target = position
+    if (on && position === end) target = position = 0
+  }
+  function seek(to: number) {
+    target = clamp(to)
+    if ((target - position) * velocity <= 0) velocity = 0
+    hold = 1.4
+  }
+  function scrub(delta: number) {
+    if (!delta) return
+    if ((target - position) * delta < 0 || velocity * delta < 0) seek(position)
+    const lead = Math.max(-0.85, Math.min(0.85, target - position + delta))
+    seek(position + lead)
+  }
+  function tick(dt: number, dragging = false) {
+    if (!dragging && Math.abs(target - position) < 0.02) hold = Math.max(0, hold - dt)
+    if (playing && !dragging && !hold) target = clamp(target + dt / 9)
+    // Exact critically damped spring with a moving limit on distant seeks.
+    const rate = dragging ? 16 : 8
+    const reach = (dragging ? 1.9 : 1.06) * 2 / rate
+    const error = Math.max(-reach, Math.min(reach, position - target))
+    const decay = Math.exp(-rate * dt)
+    const impulse = (velocity + rate * error) * dt
+    position = clamp(position - error + (error + impulse) * decay)
+    velocity = (velocity - rate * impulse) * decay
+    if (Math.abs(target - position) < 0.0001 && Math.abs(velocity) < 0.002) {
+      position = target
+      velocity = 0
+      if (target === end) playing = false
+    }
+    return position
+  }
+  return {
+    play, seek, scrub, tick,
+    get position() { return position },
+    get playing() { return playing },
+    step: (dir: number) => seek(Math.round(target) + dir),
+  }
+}
