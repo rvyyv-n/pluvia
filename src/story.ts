@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { boat } from './boat'
+import { boat, fleet } from './boat'
 import { koi } from './koi'
 import { chrysalis } from './chrysalis'
 import { glasswing } from './glasswing'
@@ -24,7 +24,7 @@ function fragments(world: Stage, forms: Sculpture[]) {
   drift.body.add(flakes)
   const tmp = new T.Object3D()
   const points = forms.map((form, i) => {
-    const geometry = (form.shell.children[0] as T.Mesh | undefined)?.geometry
+    const geometry = ((form.shell.children[0] ?? form.body.children[0]) as T.Mesh).geometry
     return Array.from({ length: 720 }, (_, j) => {
       if (!geometry)
         return V(2.42 * cos(j * 2.4) * r(), 0.14 + r() * 0.85, 1.76 * sin(j * 2.4) * r())
@@ -68,6 +68,35 @@ function fragments(world: Stage, forms: Sculpture[]) {
   }
 }
 
+// In The Duet the second player answers across the pool. Both parts use the
+// same geometry and materials, including the dissolve and the reflection.
+function duet(world: Stage, lead: Sculpture, start: number) {
+  const body = lead.body.clone(), shell = lead.shell.clone()
+  world.scene.add(body)
+  world.glass.add(shell)
+  return (p: number, t: number) => {
+    const duet = Math.max(0, 1 - world.u.dusk.value - world.u.night.value)
+    const amount = duet * smooth(start - 0.49, start, p) * (1 - smooth(start + 0.26, start + 0.56, p))
+    body.visible = shell.visible = amount > 0.001 && lead.body.visible
+    if (!body.visible) return
+    const phase = t * 1.55
+    body.position.copy(lead.body.position)
+    body.position.x = -1.46 + 0.15 * cos(phase)
+    body.position.y += 0.26 * sin(phase) + 0.27
+    body.position.z = -0.46
+    body.scale.copy(lead.body.scale).multiplyScalar(0.48 * amount)
+    body.scale.x *= -1
+    body.rotation.set(-0.14, 0.31 * sin(phase), 0.19 * cos(phase))
+    shell.position.copy(body.position)
+    shell.rotation.copy(body.rotation)
+    shell.scale.copy(body.scale)
+    lead.body.scale.multiplyScalar(1 - 0.34 * amount)
+    lead.body.position.x += amount * (0.96 - 0.09 * cos(phase))
+    lead.body.position.y -= amount * (0.16 + 0.16 * sin(phase))
+    lead.sync()
+  }
+}
+
 export function story(world: Stage) {
   const vessel = boat(world),
     fish = koi(world),
@@ -75,6 +104,9 @@ export function story(world: Stage) {
     wings = glasswing(world),
     garden = bloom(world)
   const forms = [vessel, fish, pod, wings, garden]
+  const sail = fleet(world)
+  const answer = duet(world, fish, 2.08)
+  const together = duet(world, wings, 4)
   const transition = fragments(world, forms)
   const views = [
     V(0, 0.76, 0),
@@ -83,10 +115,10 @@ export function story(world: Stage) {
     V(0.72, 1.82, 0.51),
     V(3.33, 0.36, -1.41),
   ]
-  const opening = V(-0.21, 1.84, 5)
-  const ending = V(0.26, 2.16, 9)
-  const lights = [V(0, 1.38, 0), V(-0.94, 1.65, 0), V(0, 1.72, 0), V(0, 1.93, 0), V(0, 0.45, 0)]
-  return (playhead: number, t: number) => {
+  const opening = V(-0.92, 1.01, 3.42)
+  const ending = V(1.95, 0.38, 3.4)
+  return (playhead: number, t: number, reduced: boolean) => {
+    sail(playhead, t, reduced)
     const position = Math.max(0, playhead - 1)
     const { from, to, blend: f } = frame(position)
     // The pod stays intact until the folded wings have broken through.
@@ -123,6 +155,8 @@ export function story(world: Stage) {
       wings.uniforms.bend.value *= 1 - 0.38 * lift * (1 - cos(age * 15))
       for (const form of forms) form.sync()
     }
+    answer(playhead, t)
+    together(playhead, t)
     transition(from, to, f, t)
     world.framing.lerpVectors(views[from], views[to], from === 3 ? smooth(0.25, 1, f) : f)
     if (from === 2) world.framing.z += 0.82 * sin(Math.PI * f)
@@ -132,9 +166,5 @@ export function story(world: Stage) {
     world.u.wide.value = intro + home
     world.u.home.value = home
     world.framing.lerp(opening, intro).lerp(ending, home)
-    world.light.lerpVectors(lights[from], lights[to], f)
-    const arc = sin(Math.PI * f)
-    world.light.x += (from % 2 ? -1 : 1) * arc * 0.67 + 0.056 * sin(t * 0.89)
-    world.light.y += arc * 0.86 + 0.06 * cos(t * 1.3) + intro * 0.63 + 0.16 * lift
   }
 }

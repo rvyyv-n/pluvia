@@ -1,7 +1,6 @@
 varying vec2 uv0;
-uniform sampler2D forest, noiseMap, reflection, slopes, nightSky;
-uniform vec3 moon;
-uniform float home;
+uniform sampler2D shift, piano, moving, noiseMap, reflection, slopes;
+uniform float wide;
 uniform mat4 viewToWorld;
 uniform vec2 lens, drift;
 uniform vec3 impacts[4];
@@ -18,27 +17,31 @@ vec2 ring(vec2 p,float age){
   return p/(d+.004)*cos(a*103.)*band*(1.-smoothstep(.04,.88,age))*smoothstep(0.,.055,age);
 }
 
-vec3 sky(vec2 uv,vec2 painted,float flash) {
-  vec3 day=texture2D(forest,uv).rgb;
-  float brightness=dot(day,vec3(.28,.54,.18));
-  vec3 blue=texture2D(nightSky,painted).rgb;
-  blue+=vec3(.15,.23,.38)*flash*(.25+blue.b);
-  vec3 lavender=mix(vec3(.27,.204,.32),vec3(.94,.74,.73),brightness);
-  lavender+=vec3(.26,.23,.1)*smoothstep(.66,1.,brightness);
-  float beam=texture2D(noiseMap,vec2(uv.x-uv.y*.28+time*.00045,.37)).x;
-  lavender+=vec3(.14,.096,.041)*beam*smoothstep(.23,.9,brightness);
-  return mix(mix(day,blue,night),lavender,dusk);
+vec3 courtyard(vec2 uv,float flash) {
+  float blur=3.2*(1.-wide);
+  vec3 room=vec3(0.), green=vec3(0.), rose=vec3(0.);
+  if(night>.001)room=texture2D(shift,uv,blur).rgb;
+  if(dusk>.001)rose=texture2D(moving,uv,blur).rgb;
+  if(night+dusk<.999)green=texture2D(piano,uv,blur).rgb;
+  float pulse=.94+.04*sin(time*1.32)+.02*sin(time*3.4);
+  room*=1.+(pulse-1.)*smoothstep(.32,.8,room.r);
+  room+=vec3(.21,.28,.39)*flash*(.25+room.b);
+  vec3 color=room*night+rose*dusk+green*max(0.,1.-night-dusk);
+  return mix(color*.63+vec3(.013,.038,.044),color,wide);
 }
 
 void main() {
   vec2 uv=uv0;
-  vec2 scene=vec2(.55+(uv.x-.5)*clamp(lens.x/lens.y*.49,.32,.98),uv.y*.84+.14)+drift;
   float storm=mod(time+3.,16.);
-  float flash=night*(.5*exp(-abs(storm-6.)*8.)+.29*exp(-abs(storm-6.51)*9.));
+  float flash=night*(.42*exp(-abs(storm-6.)*8.)+.23*exp(-abs(storm-6.51)*9.));
   float horizon=.5+(viewToWorld[2].y-cameraPosition.y/26.)/(2.*lens.y*viewToWorld[1].y);
-  vec2 painted=vec2(.5+(uv.x-.5)*clamp(lens.x/lens.y*.62,.52,.97),.15+(uv.y-horizon)*1.25);
-  painted.x+=drift.x;
-  vec3 air=sky(scene,painted,flash);
+  float aspect=lens.x/lens.y;
+  float width=clamp(aspect*.61,.39,.962)*(.87+.13*wide);
+  float height=min(width*2.345/aspect,.79/max(.15,1.-horizon));
+  float center=mix(.73-.20*dusk,.5,smoothstep(.4,.95,width));
+  float x=center+(uv.x-.5)*width+drift.x;
+  vec2 wall=vec2(x,.19+(uv.y-horizon)*height);
+  vec3 air=courtyard(wall,flash);
   vec3 dir=mat3(viewToWorld)*vec3((uv-.5)*2.*lens,-1.);
   float dist=cameraPosition.y/max(.0001,-dir.y);
   vec2 p=cameraPosition.xz+dir.xz*dist;
@@ -67,16 +70,10 @@ void main() {
     n+=rip*1.28+normalize(p+.0001)*sin(d*23.-time*1.5)*exp(-abs(d-1.1)*2.)*.24;
     float far=smoothstep(10.,26.,dist);
     vec2 offset=n*vec2(.046,.085)*(1.-far*.5)*(1.+night*.42);
-    vec2 ref=vec2(scene.x,.54+uv.y*.21)+offset;
-    ref.y+=max(0.,.45-uv.y)*.7;
-    vec2 mirrored=vec2(painted.x,.15+(horizon-uv.y)*1.07)+offset;
-    vec3 env=sky(ref,mirrored,flash);
-    float sun=exp(-abs(ref.x-.642)*14.)*(1.-night);
-    float glint=smoothstep(.32,.68,n.y+sun*.24);
-    vec3 pool=mix(vec3(.046,.16,.165),env,.34+far*.54+n.y*.15);
-    pool=mix(pool,env*vec3(.65,.81,.96)+vec3(.008,.014,.041),night);
-    pool+=mix(vec3(1.,.8,.51),vec3(.32,.62,1.),night)*sun*(.13+glint*.79);
-    pool+=vec3(.26,.12,.08)*dusk*(1.-far)*.4;
+    vec2 ref=vec2(x,.19+(horizon-uv.y)*height)+offset*vec2(.42,.93);
+    vec3 env=courtyard(ref,flash);
+    vec3 pool=env*mix(vec3(.65,.75,.84),vec3(.93,.96,1.),far);
+    pool+=vec3(.005,.036,.045)+env*env*.23;
     pool+=vec3(.63,.82,.94)*max(0.,dot(rip,vec2(.48,-.84))-.065)*.67;
     pool*=1.-shade*.69*exp(-d*d*1.62);
     vec2 coord=uv+offset*vec2(.45,.46)*(.4+3.5*abs(uv.y-.35));
@@ -84,15 +81,7 @@ void main() {
     float f=clamp(.67+night*.21+n.y*.49,.25,.94);
     pool=pool*(1.-f*mirror.a)+mirror.rgb*f;
     pool+=vec3(1.,.63,.25)*sparkle*1.3;
-    float path=abs(uv.x-moon.x+offset.x*1.7)*lens.x/lens.y;
-    float reflectionLight=exp(-path*12.)*(.11+.76*smoothstep(.2,.62,n.y+.24*length(rip)));
-    pool+=vec3(1.,.59,.22)*reflectionLight*(.47+.7*home)*(1.-mirror.a);
-    if(home>.0){
-      vec2 disk=vec2((uv.x-.5)*lens.x/lens.y,(uv.y-.21)*1.4)+offset*1.46;
-      float shimmer=1.-smoothstep(.73,1.09,length(disk)/moon.z);
-      pool+=vec3(1.,.8,.48)*shimmer*(.44+.32*n.y)*home*(1.-mirror.a);
-    }
-    col=mix(pool,air,smoothstep(19.,26.,dist));
+    col=mix(pool,air,smoothstep(22.,26.,dist));
   }
   gl_FragColor=vec4(col,1.);
 }

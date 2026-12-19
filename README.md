@@ -2,27 +2,31 @@
   <img src="assets/pluvia.svg" width="74" height="74" alt="">
 </p>
 <h1 align="center">Pluvia</h1>
-<p align="center"><em>The Moon That Fell</em></p>
 <p align="center">
-  <a href="https://pluvia-art.pages.dev/"><strong>Experience Pluvia</strong></a> &nbsp;·&nbsp;
-  <a href="#the-loop">The loop</a> &nbsp;·&nbsp;
+  <a href="#the-films">The films</a> &nbsp;·&nbsp;
   <a href="#controls">Controls</a> &nbsp;·&nbsp;
   <a href="#run-locally">Run locally</a> &nbsp;·&nbsp;
   <a href="#inside-the-scene">Inside the scene</a>
 </p>
 
-[![A crescent moon above a glass boat in a flooded woodland.](docs/images/opening.jpg)](https://pluvia-art.pages.dev/)
+![Night Shift opens on a notebook boat and red boots outside a lit doorway.](docs/images/opening.jpg)
 
-The moon has fallen into a pond. A little paper boat tries to carry it home. Play the short film, or scroll through it in either direction. Tap the water to send stars into the sky. At the end, the stars join up and you can send someone a link to the night you made.
+## The films
 
-## The loop
+Three short pieces of fiction take place in the same flooded courtyard. Each lasts about a minute. Pick a film with the arrows, press play or scroll at your own pace.
 
-The boat becomes a koi, a chrysalis, a butterfly and a raft of blossoms. A petal folds back into the boat as the moon rises. The film rests there until you replay it or travel back.
+- **Night Shift** follows a child who leaves a folded account of each day inside a parent’s work boot.
+- **The Duet** begins when a piano student hears someone else struggling with bar fourteen. Try it with headphones.
+- **Moving Day** follows a departing tenant who recognises the step where the new kid is crying.
+
+Each film starts with a different sheet of paper. The boat becomes a koi, a chrysalis, a butterfly and a raft of blossoms before folding back into a boat. The camera follows the same water in both directions. Tap it to put another boat in the story.
+
+![Two glass koi answering one another across the pool in The Duet.](docs/images/duet.jpg)
 
 <details>
-<summary>See the ending</summary>
+<summary>See the ending of Night Shift</summary>
 
-![The moon above a constellation of seven lights.](docs/images/ending.jpg)
+![A fleet of paper boats around the boat with the red fish.](docs/images/ending.jpg)
 </details>
 
 <details>
@@ -38,7 +42,7 @@ The boat becomes a koi, a chrysalis, a butterfly and a raft of blossoms. A petal
   <img src="docs/images/bloom.jpg" width="49%" alt="The Bloom settling on the water">
 </p>
 
-Three atmospheres can take over at any point. **Drizzle** brings clear glass, sage light and warm sparks. **Downpour** turns the pool indigo and lights the sculptures from within. **Afterglow** brings a break in the rain, ivory porcelain and wet moss.
+Each film uses one of the original atmospheres. **Drizzle** brings clear glass, sage light and warm sparks. **Downpour** turns the pool indigo and lights the sculptures from within. **Afterglow** brings a break in the rain, ivory porcelain and wet moss. The [woodland painting](docs/images/night.webp) comes from the second edition, *The Moon That Fell*.
 
 <details>
 <summary>See Afterglow and the portrait composition</summary>
@@ -55,20 +59,20 @@ Three atmospheres can take over at any point. **Drizzle** brings clear glass, sa
 
 | To | Use |
 | --- | --- |
-| Move in either direction | Scroll, drag, swipe or use the arrow keys |
-| Go straight to a scene | Select a diamond below the story |
-| Return to the opening | Home or the Pluvia wordmark |
+| Choose a film on the cover | Left and right arrows or the on-screen arrows |
+| Start or pause | Play, pause or Space outside a button |
+| Move in either direction | Scroll, drag, swipe or use the up and down arrows |
+| Select a chapter | Select a dot below the captions |
+| Return to the cover | Home or the Pluvia wordmark |
 | Go to the ending | End |
-| Start or pause the film | Play, pause or Space outside a button |
-| Change the weather | Select a swatch at the lower left |
-| Send a star up | Tap the pool or select the star button |
+| Sail a boat | Tap the pool or select the boat button |
 | Hide or restore the interface | Corner icon or H, Escape to restore |
-| Hear the rain and chimes | Select the waveform |
-| Copy the ending | Share this sky |
+| Hear the rain and piano | Select the waveform |
+| Share this film and your boats | Copy link at the ending |
 
-The scene opens in Downpour with sound off. The film waits for you to start. During playback, a gesture takes over and the film resumes after you settle. Reduced motion skips the opening camera move, parallax and flying stars, and slows the weather.
+Sound starts off. A gesture takes over playback until you settle. Reduced motion skips the opening camera move, pointer parallax and tap effects, and slows the weather.
 
-A shared link opens at the ending. Its URL fragment contains only the selected atmosphere and the last 16 star positions. There is no account, database or saved history. Replay keeps the stars on screen. Open the plain address to start fresh.
+A shared link opens on the chosen cover. The fragment contains the film number and at most 16 pairs of water coordinates. No account or database is involved. Replay keeps the boats. Open the plain address to start fresh. Older constellation links open at the ending with a boat for each star.
 
 ## Run locally
 
@@ -96,6 +100,6 @@ Every push runs the tests and build in GitHub Actions, then deploys to Cloudflar
 - **Sculptures.** [Parametric surfaces](src/model.ts) form the folds, petals and fins. The [butterfly](src/glasswing.ts) uses a curved outline for each wing, with veins and flowers placed along the same surface.
 - **Light and water.** A [mirrored camera](src/stage.ts) captures the sculptures. A [shared rain event](src/rain.glsl) places a falling drop, its splash and its waves. The [pool shader](src/pool.glsl) uses the combined slopes to distort the reflection. The [glass shader](src/glass.frag) refracts a separate copy of the scene.
 - **Motion.** [One timeline](src/story.ts) drives the poses, camera and paths of the droplets. Rain, drifting petals and the pulse inside the chrysalis use a separate clock.
-- **Sound.** [Web Audio](src/sound.ts) layers filtered stereo noise, individual drops and soft glass tones. No recordings are streamed.
+- **Sound.** [Web Audio](src/sound.ts) layers rain, individual splashes and two synthesised pianos. The two sides of the courtyard answer each other in stereo. No recordings are streamed.
 
-Built with TypeScript, Three.js, GLSL and Vite. Cormorant Garamond and DM Sans are bundled locally through Fontsource. The build includes the dependency licenses in `third-party.txt`.
+Built with TypeScript, Three.js, GLSL and Vite. The titles use custom brush lettering. Captions and controls use locally bundled DM Sans. The build includes the dependency licenses in `third-party.txt`.

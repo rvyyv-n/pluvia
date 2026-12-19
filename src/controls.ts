@@ -1,23 +1,17 @@
 import logo from '../assets/pluvia.svg?raw'
-import { chapters, end, smooth, transport } from './timeline'
-import { sky } from './sky'
+import { chapters, end, transport } from './timeline'
+import { readFilm, filmHash } from './sky'
+import { films, lineAt } from './films'
 import { soundtrack } from './sound'
 import type { Stage } from './stage'
 
-const lines = [
-  'The little boat sailed all night. The sky came no closer.',
-  '“I know a way up,” said a fish who had never left the pond.',
-  'Inside a drop of rain, it dreamed of fins that could catch the wind.',
-  'When it woke, it took the moon under its wing.',
-  'The flowers rose on tiptoe to give them one last push.',
-]
 const descriptions = [
-  'A glass boat carrying the moon on a rain-swept pool',
+  'A folded paper boat in a flooded courtyard',
   'A koi with flowing fins and flowers under its scales',
   'A crystal chrysalis lit by a quiet pulse',
   'A butterfly with botanical veins and iridescent wings',
   'A raft of floating blossoms surrounding one white flower',
-  'The moon back in the sky above the boat',
+  'Paper boats drifting together on the water',
 ]
 
 export function controls(world: Stage) {
@@ -26,18 +20,18 @@ export function controls(world: Stage) {
   }
   const main = get('main'), canvas = get<HTMLCanvasElement>('canvas')
   const play = get('#play'), sound = get('#sound'), caption = get('#line')
-  const nav = get('nav'), mode = get('#mood')
+  const nav = get('nav'), title = get('h1')
   const media = matchMedia('(prefers-reduced-motion: reduce)')
   const reduced = () => media.matches
   const controller = new AbortController()
   const { signal } = controller
   const flower = new DOMParser().parseFromString(logo, 'image/svg+xml').querySelector('g')!
   document.querySelector('.brand svg')!.replaceChildren(flower)
-  const stars = sky(document.querySelector<SVGSVGElement>('.stars')!, get('#star span'))
-  const player = transport(stars.mood === undefined ? 0 : end)
+  let film = 0
+  let player = transport()
   const pointer = world.pointer.clone()
   let audio: ReturnType<typeof soundtrack> | undefined
-  let enabled = false, active = -1, mood = stars.mood ?? 1
+  let enabled = false, active = -1, beat = -1, mood = 1
   let drag: { x: number; y: number; axis?: 'x' | 'y'; start: number } | undefined
   function click(selector: string, action: () => void) {
     get(selector).addEventListener('click', action, { signal })
@@ -46,8 +40,7 @@ export function controls(world: Stage) {
     player.play(!player.playing)
   }
   function home() {
-    player.play(false)
-    player.seek(0)
+    player = transport()
   }
   click('#begin', () => player.play(true))
   click('#replay', () => player.play(true, true))
@@ -64,15 +57,40 @@ export function controls(world: Stage) {
     nav.append(button)
     return button
   })
-  const modes = document.querySelectorAll<HTMLButtonElement>('.modes button')
-  function weather(i: number) {
+  const share = get('#share'), url = get<HTMLInputElement>('input')
+  function select(index: number) {
+    film = (index + films.length) % films.length
+    const story = films[film]
+    title.textContent = story.title
+    title.style.setProperty('--row', film * 50 + '%')
+    get('#number').textContent = '0' + (film + 1)
+    get('#intro').textContent = story.intro
+    get('#closing').textContent = story.ending
+    mood = story.mood
+    beat = -1
     url.hidden = true
-    mood = i
-    modes.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)))
-    mode.textContent = modes[i].title
     audio?.weather(mood)
   }
-  modes.forEach((b, i) => b.addEventListener('click', () => weather(i), { signal }))
+  function change(direction: number) {
+    home()
+    select(film + direction)
+    history.replaceState(null, '', location.pathname + filmHash(film, world.launches))
+  }
+  function openLink() {
+    const saved = readFilm(location.hash)
+    world.launches.length = 0
+    if (saved) world.launches.push(...saved.launches)
+    player = transport(saved?.legacy ? end : 0)
+    select(saved?.film ?? 0)
+    world.u.night.value = Number(mood === 1)
+    world.u.dusk.value = Number(mood === 2)
+    get('#launch span').textContent = world.launches.length ? 'Launch another boat' : 'Tap the water to sail a boat'
+  }
+  openLink()
+  window.addEventListener('hashchange', openLink, { signal })
+  click('#prev', () => change(-1))
+  click('#next', () => change(1))
+  click('#another', () => change(1))
   click('#sound', () => {
     audio ??= soundtrack()
     enabled = !enabled
@@ -87,18 +105,14 @@ export function controls(world: Stage) {
     pointer.set(0, 0)
   }, { signal })
 
-  const share = get('#share'), url = get<HTMLInputElement>('input')
-  weather(mood)
-  world.u.night.value = Number(mood === 1)
-  world.u.dusk.value = Number(mood === 2)
   let copied = 0
   click('#share', async () => {
-    const link = stars.link(mood)
+    const link = location.origin + location.pathname + filmHash(film, world.launches)
     try {
       await navigator.clipboard.writeText(link)
       share.textContent = 'Link copied'
       clearTimeout(copied)
-      copied = window.setTimeout(() => { share.textContent = 'Share this sky' }, 2400)
+      copied = window.setTimeout(() => { share.textContent = 'Copy link' }, 2400)
     } catch {
       url.hidden = false
       url.value = link
@@ -107,11 +121,14 @@ export function controls(world: Stage) {
   })
   function cast(x: number, y: number) {
     url.hidden = true
-    if (!reduced()) world.ripple(x, y)
-    stars.cast(x, y, reduced())
+    const hit = world.ripple(x, y, reduced())
+    if (!hit) return
+    if (world.launches.length >= 16) world.launches.shift()
+    world.launches.push({ x: hit.x, z: hit.z, born: world.u.time.value })
+    get('#launch span').textContent = 'Launch another boat'
     if (enabled) audio?.sparkle(x / innerWidth)
   }
-  click('#star', () => cast(innerWidth * (0.1 + Math.random() * 0.8), innerHeight * (0.62 + Math.random() * 0.32)))
+  click('#launch', () => cast(innerWidth * (0.25 + Math.random() * 0.5), innerHeight * 0.75))
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
     if (e.code === 'KeyH') document.body.classList.toggle('immersive')
@@ -120,6 +137,8 @@ export function controls(world: Stage) {
       if (e.key === 'Escape') url.hidden = true
       return
     } else if (e.target instanceof HTMLInputElement) return
+    else if (main.dataset.scene === 'opening' && ['ArrowLeft', 'ArrowRight'].includes(e.key))
+      change(e.key === 'ArrowLeft' ? -1 : 1)
     else if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) player.step(1)
     else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) player.step(-1)
     else if (e.key === 'Home') home()
@@ -178,20 +197,25 @@ export function controls(world: Stage) {
       stops.forEach((b, i) =>
         i === active ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'),
       )
-      caption.textContent = lines[active] ?? 'Up went the moon.'
-      canvas.setAttribute('aria-label', descriptions[active])
+      const pair = mood === 0 && (active === 1 || active === 3)
+      canvas.setAttribute('aria-label', pair
+        ? active === 1 ? 'Two glass koi face each other' : 'Two butterflies open their wings together'
+        : descriptions[active])
     }
-    const gap = Math.abs(Math.max(1, p) - (active + 1))
-    caption.style.opacity = String(1 - smooth(0.4, 0.5, gap))
+    const line = lineAt(p)
+    if (beat !== line) {
+      beat = line
+      caption.textContent = films[film].lines[beat]
+      if (player.playing && !reduced()) caption.animate({ opacity: [0, 1] }, 410)
+    }
     nav.style.setProperty('--progress', String(Math.max(0, (p - 1) / chapters.length)))
-    if (enabled) audio?.update(active % chapters.length, time)
+    if (enabled) audio?.update(time, p)
     return p
   }
   function dispose() {
     clearTimeout(copied)
     controller.abort()
     nav.replaceChildren()
-    stars.dispose()
     void audio?.dispose()
   }
   return { update, reduced, dispose }

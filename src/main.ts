@@ -11,7 +11,7 @@ try {
   const canvas = document.querySelector('canvas')!
   const world = stage(canvas)
   const resolution = quality()
-  const weather = atmosphere(world)
+  atmosphere(world)
   const pose = story(world)
   const ui = controls(world)
   let resized = true
@@ -47,12 +47,9 @@ try {
       if (resolution.sample(elapsed)) resized = true
       const position = ui.update(dt, time)
       if (resized) world.resize(resolution.scale())
-      pose(position, time)
-      weather()
+      pose(position, time, ui.reduced())
       const reveal = ui.reduced() ? 0 : (1 - smooth(0, 2200, now - opened)) * (1 - smooth(0, 0.5, position))
       world.render(time, reveal)
-      if (reveal < 0.12 && !document.body.classList.contains('arrived'))
-        document.body.classList.add('arrived')
       resized = false
     }
     frame = requestAnimationFrame(tick)

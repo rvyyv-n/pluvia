@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 
-const libraries = ['three', '@fontsource/cormorant-garamond', '@fontsource/dm-sans']
+const libraries = ['three', '@fontsource/dm-sans']
 const notices = await Promise.all(
   libraries.map(async (name) => {
     const license = await readFile('node_modules/' + name + '/LICENSE', 'utf8')

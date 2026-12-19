@@ -6,103 +6,82 @@
     <meta name="theme-color" content="#08142d" />
     <meta
       name="description"
-      content="The Moon That Fell. A paper boat carries the moon home in this interactive film. Touch the rain to make a constellation."
+      content="Three short films set around a rain-filled courtyard. Watch Night Shift, The Duet and Moving Day."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Pluvia — The Moon That Fell" />
+    <meta property="og:title" content="Pluvia — Night Shift, The Duet &amp; Moving Day" />
     <meta
       property="og:description"
-      content="The Moon That Fell. A paper boat carries the moon home in this interactive film. Touch the rain to make a constellation."
+      content="Three short films set around a rain-filled courtyard. Watch Night Shift, The Duet and Moving Day."
     />
     <meta property="og:image" content="/pluvia.jpg" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="640" />
     <meta
       property="og:image:alt"
-      content="A glass boat filled with flowers beneath a full moon on a rainy pond"
+      content="A paper boat below the lit windows of an apartment courtyard"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="/pluvia.jpg" />
     <link rel="apple-touch-icon" href="/assets/pluvia.png" />
     <link rel="icon" href="/assets/pluvia.svg" />
 
-    <link rel="preload" href="/night.webp" as="image" />
-    <title>Pluvia — The Moon That Fell</title>
+    <link rel="preload" href="/shift.webp" as="image" />
+    <title>Pluvia — Night Shift, The Duet &amp; Moving Day</title>
   </head>
   <body>
     <main data-scene="opening">
-      <canvas aria-label="A glass boat carrying the moon on a rain-swept pool"></canvas>
-      <svg class="stars" aria-hidden="true"></svg>
+      <canvas aria-label="A paper boat in a flooded courtyard"></canvas>
       <p id="status" role="status">Pluvia</p>
       <header>
-        <button class="brand" aria-label="Pluvia, return to opening">
-          <svg viewBox="10 10 108 108" aria-hidden="true"></svg>Pluvia
-        </button>
+        <button class="brand" aria-label="Pluvia, back to the opening"><svg viewBox="10 10 108 108" aria-hidden="true"></svg>Pluvia</button>
         <button id="sound" aria-label="Sound" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M2 10v4"/><path d="M6 7v10"/><path d="M10 4v16"/><path d="M14 8v8"/><path d="M18 6v12"/><path d="M22 10v4"/>
-          </svg>
+          <svg viewBox="0 0 24 24"><path d="M2 10v4"/><path d="M6 7v10"/><path d="M10 4v16"/><path d="M14 8v8"/><path d="M18 6v12"/><path d="M22 10v4"/></svg>
           <span>Sound off</span>
         </button>
         <button id="hide" aria-label="Hide controls" title="Hide controls (H)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg>
         </button>
       </header>
       <div class="opening">
-        <div class="ornament" aria-hidden="true">
-          <svg viewBox="0 0 80 36">
-            <path d="M8 15l1.7 4L14 21l-4.3 1.6L8 27l-1.6-4.4L2 21l4.4-2zM72 15l1.7 4L78 21l-4.3 1.6L72 27l-1.6-4.4L66 21l4.4-2z"/>
-            <path d="M40 2q1.8 14 13 16-11.2 1.8-13 16-1.8-14.2-13-16Q38.2 16 40 2z"/>
-          </svg>
+        <h1 aria-live="polite">Night Shift</h1>
+        <p id="intro"></p>
+        <div class="actions">
+          <button id="begin"><svg viewBox="0 0 20 20"><path d="M5 3.8Q5 2 7 3L17 9Q18.5 10 17 11L7 17Q5 18 5 16.2Z"/></svg>Play film</button>
+          <span class="desktop">or scroll</span><span class="touch">or swipe</span>
         </div>
-        <h1>The Moon <em>That Fell</em></h1>
-        <p>Can a paper boat carry the moon home?</p>
       </div>
-      <div class="begin">
-        <button id="begin" class="primary">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.8Q5 2 7 3L17 9Q18.5 10 17 11L7 17Q5 18 5 16.2Z"/></svg>
-          Play the story
-        </button>
-        <span><span class="desktop">or scroll to explore</span><span class="touch">or swipe to explore</span></span>
+      <div class="picker" role="group" aria-label="Choose a film">
+        <button id="prev" aria-label="Previous film"><svg viewBox="0 0 24 24"><path d="M3 12h18M11 4l-8 8 8 8"/></svg></button>
+        <span id="number">01</span><span class="rule"></span>03
+        <button id="next" aria-label="Next film"><svg viewBox="0 0 24 24"><path d="M3 12h18M13 4l8 8-8 8"/></svg></button>
       </div>
-      <section class="film" aria-label="Story">
+      <section class="film" aria-label="Film">
         <p id="line" aria-live="polite"></p>
         <div class="transport">
           <button id="play" aria-label="Autoplay" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="10.5"/>
-              <path class="triangle" d="M10 7.6 16.2 12 10 16.4Z" fill="currentColor" stroke="none"/>
-              <path class="pause" d="M10 8v8m4-8v8" stroke-width="2"/>
+            <svg viewBox="0 0 24 24">
+              <path class="triangle" d="M7 4L20 12 7 20Z" fill="currentColor" stroke="none"/>
+              <path class="pause" d="M8 5v14m8-14v14" stroke-width="3"/>
             </svg>
           </button>
           <nav aria-label="Chapters"></nav>
         </div>
       </section>
       <div class="ending">
-        <p id="closing">The boat looked down.<br>The whole sky had come to meet it.</p>
-        <div>
-          <button id="replay">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Replay
-          </button>
-          <button id="share" class="primary">Share this sky</button>
+        <p id="closing" aria-live="polite"></p>
+        <div class="actions">
+          <button id="replay">Replay</button>
+          <button id="share">Copy link</button>
+          <button id="another">Next film</button>
         </div>
-        <input hidden readonly aria-label="Copy this sky link" />
+        <input hidden readonly aria-label="Copy this film link" />
       </div>
-      <div class="modes" role="group" aria-label="Atmosphere">
-        <button aria-label="Drizzle" title="Drizzle" aria-pressed="false"></button>
-        <button aria-label="Downpour" title="Downpour" aria-pressed="true"></button>
-        <button aria-label="Afterglow" title="Afterglow" aria-pressed="false"></button>
-        <span id="mood">Downpour</span>
-      </div>
-      <button id="star" title="Add a star to the sky">
-        <svg viewBox="0 0 26 26" aria-hidden="true">
-          <path d="M10 4Q10 14 1 15Q10 16 10 25Q11 16 20 15Q11 14 10 4ZM20 1v8m-4-4h8"/>
-        </svg>
-        <span>Tap water to add stars</span>
+      <button id="launch" aria-label="Launch a paper boat">
+        <svg viewBox="0 0 32 26"><path d="M1 8l16 6 14-6-7 12H8L1 8Zm7 2L15 2l8 9M15 2l2 12M8 24q4-2 8 0t8 0"/></svg>
+        <span>Tap the water to sail a boat</span>
       </button>
-      <button id="show" aria-label="Show controls" title="Show controls">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h6V3m14 6h-6V3M2 15h6v6m14-6h-6v6"/></svg>
-      </button>
+      <button id="show" aria-label="Show controls"><svg viewBox="0 0 24 24"><path d="M2 9h6V3m14 6h-6V3M2 15h6v6m14-6h-6v6"/></svg></button>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

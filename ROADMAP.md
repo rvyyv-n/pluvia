@@ -1,6 +1,6 @@
 # Pluvia · production notes
 
-One local, full-screen short. Hold close to a single pool. Frame the sun through a dark fringe of hanging leaves, keep floating petals in several planes and repeat the shape of a drop in the cut glass. Leave long rests between gestures. Reference footage stays outside this repository.
+Three local, full-screen shorts set around one flooded courtyard. Let the first line introduce a person. Keep the camera close to the water and give each story its own paper, light and sound. Reference footage stays outside this repository.
 
 ## Rendering contract
 
@@ -20,6 +20,19 @@ Each pass builds on the preceding visual check.
 5. Weather. Check glass, porcelain, reflections and precipitation in each mood.
 6. Interface and sound. Check touch, keys, wheel, mode changes, opt-in sound and motion preferences.
 7. Finish. Inspect timed renders, check performance and cleanup, run tests, type check and production build.
+
+## Courtyard films
+
+11. Reframe the pond as a flooded courtyard. Each story gets its own view, paper stock and light. Sample the same painted backdrop above and below the waterline. Keep one render loop and verify reflection contact, rain, scene changes and context recovery.
+12. Let a water hit launch a real folded boat. Keep up to 16 launches in world coordinates. Include the selected story in new links and read the previous sky fragments. Check taps, drag cancellation, keyboard launch and link round trips.
+13. Build three reversible shorts with independent endings. Check the hand-lettered covers, captions, final reveals and story selection on large and narrow screens, with and without sound.
+
+### Courtyard verification
+
+- The new camera, surface model, story controls and score share a playhead. Checked them together in the production build. The two players in The Duet have separate stereo parts and appear as pairs of koi and butterflies. Moving Day brings back the first tenant’s paper boat. Night Shift reveals a fleet.
+- Checked all covers and endings, water hits, keyboard launches, drag cancellation, wheel reversal, reduced motion, opt-in audio, replay and simulated WebGL recovery. Verified that copied links reopen at the chosen cover with boats intact and that earlier links still reach the ending. Checked layouts from 320 × 568 through desktop, including 844 × 390 landscape.
+- Watched a complete autoplay run of The Duet in Chrome. All ten lines appeared in order. The browser reported no script or shader errors. The shared preview sometimes stalled while drawing or resizing. Local Chrome rendered the opening and ending smoothly in short samples.
+- Thirteen tests, type checking and production build passed. The entry bundle still triggers a size warning. Next check physical phones, audio balance on headphones and playback on browser engines beyond Chromium before further tuning.
 
 ## Second edition
 

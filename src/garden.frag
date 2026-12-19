@@ -19,6 +19,46 @@ void main(){
   float light=dot(n,l)*.5+.5;
   float type=st.z;
   vec3 col=tint*(.48+.64*light);
+  if(type==8.){
+    float grain=texture2D(noiseMap,local.xy*.56).r;
+    float fiber=texture2D(noiseMap,local.xy*vec2(.086,.23)).r;
+    float crease=min(st.x,min(st.y,1.-st.x-st.y));
+    float y=local.y+local.x*.078+fiber*.004;
+    float line=1.-smoothstep(.01,.055,abs(fract(y*8.)-.5));
+    float margin=1.-smoothstep(.003,.012,abs(local.x+.72));
+    vec3 paper=tint*(.74+.42*light+.073*(grain-.5)+.085*(fiber-.5));
+    paper*=mix(vec3(.77,.79,.97),vec3(1.14,.99,.84),smoothstep(-1.,1.,local.x));
+    vec3 notebook=paper-vec3(.17,.081,.022)*line-vec3(.015,.23,.24)*margin;
+    vec2 ink=(local.xy-vec2(.77,.46))*vec2(1.,1.82);
+    ink.y-=.11*ink.x;
+    ink+=.031*(grain-.5)+.02*(fiber-.5);
+    float fish=length(ink*vec2(.77,1.));
+    float tail=max(abs(ink.y)-(.16-ink.x)*.57,abs(ink.x+.31)-.105);
+    if((fish<.18 || tail<0.) && local.z>.33){
+      notebook=mix(notebook,vec3(.82,.14,.037),.74+.29*grain);
+      if(length(ink-vec2(.115,.035))<.032)notebook=vec3(.11,.08,.08);
+    }
+    float bubbles=min(abs(length(ink-vec2(.32,.12))-.038),abs(length(ink-vec2(.40,.25))-.062));
+    if(bubbles<.018)notebook=vec3(.19,.45,.6);
+
+    float staff=fract(y*1.85)-.5;
+    float bar=(1.-smoothstep(.04,.1,abs(fract(staff*10.+.5)-.5)))*step(abs(staff),.24);
+    float noteX=local.x*4.6+1.3;
+    float pitch=floor(3.*sin(floor(noteX)*2.2)+.5)*.05;
+    vec2 delta=vec2(fract(noteX)-.5,staff-pitch);
+    float note=1.-smoothstep(.16,.22,length(vec2(delta.x,delta.y*3.3+delta.x*.34)));
+    if(abs(delta.x-.149)<.026 && delta.y>0. && delta.y<.26)note=1.;
+    vec3 sheet=paper*(1.-.44*bar)*(1.-.79*note);
+    vec3 kraft=paper*vec3(.84,.62,.42);
+    float flower=length(ink)-.21-.055*cos(6.*atan(ink.y,ink.x));
+    if(abs(flower)<.028 || length(ink)<.066)kraft=vec3(.51,.18,.098);
+    paper=notebook*night+kraft*dusk+sheet*max(0.,1.-night-dusk);
+    paper*=.78+.22*smoothstep(.46,.79,local.y);
+    paper+=vec3(.22,.2,.15)*(1.-smoothstep(0.,.012,crease));
+    paper*=.48+.52*smoothstep(-.12,.32,local.y);
+    gl_FragColor=vec4(paper,1.);
+    return;
+  }
   if(type==1. || type==2.) {
     float leaf=step(1.5,type);
     float vein=abs(st.x-.5);

@@ -8,7 +8,7 @@ void main() {
     p=(instanceMatrix*vec4(p,1.)).xyz;
     n=mat3(instanceMatrix)*n;
   #endif
-  local=p;
+  local=motion==9.?position:p;
   if(motion==1.) {
     p.x+=.012*sin(time*1.35+p.x*3.)*max(p.y-.58,0.);
   }
@@ -64,6 +64,9 @@ void main() {
   pos=wp.xyz;
   norm=mat3(modelMatrix)*n;
   tint=tone;
+  #ifdef USE_INSTANCING
+    if(motion==9.)tint*=.89+.15*cos(vec3(0.,2.,4.)+float(gl_InstanceID)*1.7);
+  #endif
   st=param;
   gl_Position=projectionMatrix*viewMatrix*wp;
 }
