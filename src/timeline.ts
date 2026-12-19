@@ -23,11 +23,11 @@ export function transport(start = 0) {
   let playing = false
   let hold = 0
 
-  function play(on: boolean) {
+  function play(on: boolean, restart = false) {
     playing = on
     hold = velocity = 0
     target = position
-    if (on && position === end) target = position = 0
+    if (on && (restart || position === end)) target = position = 0
   }
   function seek(to: number) {
     target = clamp(to)

@@ -14,7 +14,7 @@ export function boat(world: Stage) {
     pink = color(0xfbb5ac)
   function fold(a: Point, b: Point, c: Point, tint = mint) {
     const base = panels.length
-    const n = 38
+    const n = 24
     const ab = b.clone().sub(a),
       ac = c.clone().sub(a)
     const normal = ab.clone().cross(ac).normalize()
@@ -104,7 +104,7 @@ export function boat(world: Stage) {
   }
   model.add(garden)
   model.add(panels, true)
-  model.add(beads, true)
+  model.add(beads, true).layers.set(1)
   function pose(t: number) {
     model.body.position.set(0.045 * sin(t * 0.45), 0.003 + 0.023 * sin(t * 1.36), 0)
     model.body.rotation.set(0.023 * cos(t), -0.24 + 0.086 * sin(t * 0.39), 0.023 * cos(t * 0.91))

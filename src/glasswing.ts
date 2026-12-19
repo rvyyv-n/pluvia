@@ -130,7 +130,7 @@ export function glasswing(world: Stage) {
   }
   insect.add(veins)
   insect.add(wings, true)
-  insect.add(jewels, true)
+  insect.add(jewels, true).layers.set(1)
   function pose(t: number, opening: number) {
     insect.uniforms.bend.value = opening
     insect.body.position.set(0.115 * sin(t * 0.64), 1.84 + 0.091 * sin(1.7 * t), 0)

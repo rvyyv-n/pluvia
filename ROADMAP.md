@@ -29,6 +29,12 @@ Each pass builds on the preceding visual check.
 
 The rain and motion design review called for stable impact points, independent additive channels and cancelling queued momentum on reversal. The spring tests cover fractional rests, direction changes, interrupted playback and bounded travel.
 
+## Second edition verification
+
+- Reproduced a single wheel tick advancing from the koi to the chrysalis in the first edition. The new player stayed on the koi and travelled back with the opposite input.
+- Inspected the painted opening, the five forms and the return to the boat in the shared browser. Checked layouts at 1440 × 900, 1280 × 800, 844 × 390, 390 × 844 and 320 × 568. Reloaded a seven-star link and checked graphics recovery after simulated context loss.
+- Nine tests and the production build passed. Vite still warns about the entry bundle size. Frame pacing varied in the shared preview. Profile on physical phones and integrated graphics before tuning the next quality pass.
+
 ## First edition verification
 
 - Checked the Drizzle boat in wide and portrait frames. Corrected the reflection alpha, focus near the lens, rotating petals and composition on narrow displays.

@@ -4,13 +4,14 @@ import { atmosphere } from './atmosphere'
 import { story } from './story'
 import { quality } from './quality'
 import { stage } from './stage'
+import { smooth } from './timeline'
 
 const status = document.querySelector<HTMLElement>('#status')!
 try {
   const canvas = document.querySelector('canvas')!
   const world = stage(canvas)
   const resolution = quality()
-  atmosphere(world)
+  const weather = atmosphere(world)
   const pose = story(world)
   const ui = controls(world)
   let resized = true
@@ -32,6 +33,8 @@ try {
     resized = true
   })
   observer.observe(document.body)
+  let disposed = false
+  let opened = 0
   let frame = 0,
     time = 0,
     last = performance.now()
@@ -39,20 +42,29 @@ try {
     const elapsed = (now - last) / 1000
     const dt = Math.min(elapsed, 0.12)
     last = now
-    if (!document.hidden && !lost) {
+    if ((!document.hidden || !frame) && !lost) {
       time += ui.reduced() ? dt * 0.35 : dt
       if (resolution.sample(elapsed)) resized = true
       const position = ui.update(dt, time)
       if (resized) world.resize(resolution.scale())
       pose(position, time)
-      world.render(time)
+      weather()
+      const reveal = ui.reduced() ? 0 : (1 - smooth(0, 2200, now - opened)) * (1 - smooth(0, 0.5, position))
+      world.render(time, reveal)
+      if (reveal < 0.12 && !document.body.classList.contains('arrived'))
+        document.body.classList.add('arrived')
       resized = false
     }
     frame = requestAnimationFrame(tick)
   }
-  tick(last)
-  status.hidden = true
+  void world.ready.then(() => {
+    if (disposed) return
+    opened = last = performance.now()
+    tick(opened)
+    if (!lost) status.hidden = true
+  })
   function dispose() {
+    disposed = true
     canvas.removeEventListener('webglcontextlost', contextLost)
     canvas.removeEventListener('webglcontextrestored', contextRestored)
     cancelAnimationFrame(frame)

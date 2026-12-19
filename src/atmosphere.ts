@@ -71,7 +71,8 @@ export function atmosphere(world: Stage) {
         flower(trees, r, target, V(0.23, 0.47, 1), 0.102 + r() * 0.16, i % 2 ? blush : cream, 2, 4)
     }
   }
-  fringe.add(trees).layers.set(1)
+  const canopy = fringe.add(trees)
+  canopy.layers.set(1)
   const moss = new Surface()
   for (let i = 0; i < 34; i++) {
     const center = V((r() > 0.5 ? -1 : 1) * (2.04 + r() * 2.51), -0.026, r() * 5.5 - 3)
@@ -83,7 +84,7 @@ export function atmosphere(world: Stage) {
       moss.bead(p, size * (0.35 + r() * 0.49), color(j % 3 ? 0x637b37 : 0x96a342), 5, 0.73, 5)
     }
   }
-  fringe.add(moss)
+  const velvet = fringe.add(moss)
   const drifting = new Surface()
   const anchors: number[] = []
   for (let i = 0; i < 65; i++) {
@@ -144,4 +145,8 @@ export function atmosphere(world: Stage) {
   )
   waves.frustumCulled = false
   world.rings.add(waves)
+  return () => {
+    canopy.visible = world.u.night.value < 0.99
+    velvet.visible = world.u.dusk.value >= 0.05
+  }
 }

@@ -31,7 +31,24 @@ export function stage(canvas: HTMLCanvasElement) {
   })
   const forest = grove(),
     noise = waveNoise()
+  const nightSky = new T.Texture()
+  const image = new Image()
+  const ready = new Promise<void>((resolve) => {
+    function load(source: HTMLImageElement | HTMLCanvasElement) {
+      nightSky.image = source
+      nightSky.needsUpdate = true
+      resolve()
+    }
+    image.onload = () => load(image)
+    image.onerror = () => load(forest.image)
+    image.src = '/night.webp'
+  })
   const u = {
+    nightSky: { value: nightSky },
+    moon: { value: new T.Vector3() },
+    wide: { value: 0 },
+    home: { value: 0 },
+    touch: { value: -9 },
     slopes: { value: slopes.texture },
     soft: { value: blur.texture },
     forest: { value: forest },
@@ -44,11 +61,11 @@ export function stage(canvas: HTMLCanvasElement) {
     lens: { value: new T.Vector2() },
     drift: { value: new T.Vector2() },
     viewToWorld: { value: camera.matrixWorld },
-    impact: { value: new T.Vector3(0, 0, -9) },
+    impacts: { value: Array.from({ length: 4 }, () => new T.Vector3(0, 0, -9)) },
     time: { value: 0 },
     focus: { value: 8 },
     shade: { value: 0 },
-    night: { value: 0 },
+    night: { value: 1 },
     dusk: { value: 0 },
     reflected: { value: 0 },
   }
@@ -90,12 +107,15 @@ export function stage(canvas: HTMLCanvasElement) {
   const pointer = new T.Vector2()
   const look = new T.Vector3()
   const framing = new T.Vector3(0, 0.76, 0)
+  const light = new T.Vector3()
   function resize(scale = 1) {
     const { clientWidth: w, clientHeight: h } = canvas
     const ratio = Math.min(devicePixelRatio, 1.8, Math.sqrt(2100000 / (w * h))) * scale
     const width = Math.max(1, Math.round(w * ratio)),
       height = Math.max(1, Math.round(h * ratio))
     renderer.setSize(width, height, false)
+    const rainSize = Math.max(width, height) < 960 ? 640 : 1024
+    slopes.setSize(rainSize, rainSize)
     picture.setSize(width, height)
     blur.setSize(Math.ceil(width / 5), Math.ceil(height / 5))
     reflection.setSize(Math.ceil(width * 0.54), Math.ceil(height * 0.54))
@@ -110,14 +130,15 @@ export function stage(canvas: HTMLCanvasElement) {
     mirror.updateProjectionMatrix()
     u.lens.value.set(camera.aspect, 1).multiplyScalar(Math.tan((camera.fov * Math.PI) / 360))
   }
-  function render(t: number) {
+  function render(t: number, reveal: number) {
     u.time.value = t
+    const portrait = Math.max(0, 1 - camera.aspect)
     camera.position.set(
       (0.34 * Math.sin(t * 0.17) + pointer.x * 0.2) * Math.min(1, camera.aspect),
-      2.51 + framing.x + pointer.y * 0.13,
-      8 + framing.z + 0.12 * Math.cos(t * 0.27),
+      2.51 + framing.x + pointer.y * 0.13 + u.wide.value * portrait * 2,
+      8 + framing.z * (1 - portrait * 0.86) + 0.12 * Math.cos(t * 0.27) + reveal * 2,
     )
-    look.set(0, framing.y, 0)
+    look.set(0, framing.y + u.wide.value * portrait * 2, 0)
     camera.lookAt(look)
     u.focus.value = camera.position.distanceTo(look)
     u.drift.value.set(camera.position.x * 0.024, pointer.y * 0.009)
@@ -136,6 +157,13 @@ export function stage(canvas: HTMLCanvasElement) {
     renderer.setRenderTarget(picture)
     renderer.clear()
     camera.updateMatrixWorld()
+    const moon = u.moon.value.copy(light).project(camera)
+    const home = u.home.value
+    moon.x = 0.5 + moon.x * 0.5 * (1 - home)
+    moon.y = (0.5 + moon.y * 0.5) * (1 - home) + 0.80 * home
+    moon.y += reveal * 0.24
+    moon.x -= Math.sin(reveal * Math.PI) * 0.09
+    moon.z = (0.028 + 0.019 * u.wide.value + home * 0.035) * Math.min(1, camera.aspect * 1.4)
     renderer.render(pool, camera)
     renderer.render(scene, camera)
     if (glass.children.length) {
@@ -149,14 +177,17 @@ export function stage(canvas: HTMLCanvasElement) {
     renderer.render(lens, camera)
   }
   const hit = new T.Vector3()
+  let drop = 0
   function ripple(x: number, y: number) {
+    u.touch.value = u.time.value
     hit
       .set((2 * x) / canvas.clientWidth - 1, 1 - (2 * y) / canvas.clientHeight, 0.5)
       .unproject(camera)
     hit.sub(camera.position).normalize()
     if (hit.y >= -0.07) return
     hit.multiplyScalar(-camera.position.y / hit.y).add(camera.position)
-    u.impact.value.set(hit.x, hit.z, u.time.value)
+    u.impacts.value[drop].set(hit.x, hit.z, u.time.value)
+    drop = (drop + 1) % u.impacts.value.length
   }
   function releaseResources() {
     for (const root of [pool, lens, defocus, scene, glass, weather, rings])
@@ -167,7 +198,7 @@ export function stage(canvas: HTMLCanvasElement) {
           if (obj instanceof T.InstancedMesh) obj.dispose()
         }
       })
-    for (const resource of [forest, noise, picture, blur, reflection, slopes, u.under.value])
+    for (const resource of [forest, nightSky, noise, picture, blur, reflection, slopes, u.under.value])
       resource.dispose()
   }
   // Detach the old context's disposal listeners before Three uploads these assets again.
@@ -178,6 +209,6 @@ export function stage(canvas: HTMLCanvasElement) {
     releaseResources()
     renderer.dispose()
   }
-  return { u, scene, glass, weather, rings, framing, pointer, ripple, resize, render, dispose }
+  return { ready, u, scene, glass, weather, rings, framing, light, pointer, ripple, resize, render, dispose }
 }
 export type Stage = ReturnType<typeof stage>

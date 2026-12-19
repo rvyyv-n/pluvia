@@ -49,7 +49,7 @@ void main(){
   }
   vec3 silver=col*vec3(.55,.67,.94)+vec3(.02,.044,.131);
   if(type==3.)silver=vec3(.55,.76,.9)*col.r;
-  if(type==4.)silver=vec3(.35,.93,1.)*(1.+.12*sin(time*4.+pos.y*8.));
+  if(type==4.)silver=vec3(1.,.75,.34)*(1.+.12*sin(time*4.+pos.y*8.));
   if(type==1.) {
     silver+=vec3(.03,.19,.35)*(rim+smoothstep(.83,1.,st.y));
     col=mix(col,vec3(col.r*.93,col.g*.88,col.b*1.08),dusk);

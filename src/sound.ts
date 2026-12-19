@@ -77,5 +77,10 @@ export function soundtrack() {
     if (enabled) void ctx.resume()
     master.gain.setTargetAtTime(enabled ? 0.62 : 0, ctx.currentTime, 0.16)
   }
-  return { play, weather, update, dispose: () => ctx.close() }
+  function sparkle(x: number) {
+    const pitch = chord[Math.min(4, Math.floor(x * 5))] * 2
+    note(pitch, 0.042, 2.2)
+    note(pitch * 2.003, 0.011, 1.4)
+  }
+  return { play, weather, update, sparkle, dispose: () => ctx.close() }
 }

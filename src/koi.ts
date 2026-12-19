@@ -129,6 +129,7 @@ export function koi(world: Stage) {
   fish.add(details)
   fish.add(shell, true)
   const bubbles = fish.add(drops, true)
+  bubbles.layers.set(1)
   function pose(t: number, curl: number) {
     fish.uniforms.bend.value = curl
     bubbles.rotation.x = t * 0.28

@@ -83,7 +83,11 @@ export function story(world: Stage) {
     V(0.72, 1.82, 0.51),
     V(3.33, 0.36, -1.41),
   ]
-  return (position: number, t: number) => {
+  const opening = V(-0.21, 1.84, 5)
+  const ending = V(0.26, 2.16, 9)
+  const lights = [V(0, 1.38, 0), V(-0.94, 1.65, 0), V(0, 1.72, 0), V(0, 1.93, 0), V(0, 0.45, 0)]
+  return (playhead: number, t: number) => {
+    const position = Math.max(0, playhead - 1)
     const { from, to, blend: f } = frame(position)
     // The pod stays intact until the folded wings have broken through.
     const outgoing =
@@ -108,9 +112,29 @@ export function story(world: Stage) {
     pod.pose(t, from === 2 ? smooth(0.01, 0.5, f) : 0)
     wings.pose(t, to === 3 ? smooth(0.35, 0.99, f) : 1)
     garden.pose(t, from === 3 ? 1 - smooth(0.27, 1, f) : 0, from === 4 ? f : 0)
+    const age = t - world.u.touch.value
+    const lift = age < 1.5 ? sin((age / 1.5) * Math.PI) ** 2 : 0
+    garden.body.rotation.y = lift * 0.21
+    if (lift > 0) {
+      vessel.body.rotation.z += 0.08 * lift * sin(age * 7)
+      fish.body.rotation.z -= 0.23 * lift
+      fish.body.position.y += 0.23 * lift
+      pod.body.rotation.z += 0.13 * lift * sin(age * 6)
+      wings.uniforms.bend.value *= 1 - 0.38 * lift * (1 - cos(age * 15))
+      for (const form of forms) form.sync()
+    }
     transition(from, to, f, t)
     world.framing.lerpVectors(views[from], views[to], from === 3 ? smooth(0.25, 1, f) : f)
     if (from === 2) world.framing.z += 0.82 * sin(Math.PI * f)
     if (from === 3) world.framing.z += 0.91 * sin(Math.PI * f)
+    const intro = 1 - smooth(0, 1, playhead)
+    const home = smooth(5.06, 5.98, playhead)
+    world.u.wide.value = intro + home
+    world.u.home.value = home
+    world.framing.lerp(opening, intro).lerp(ending, home)
+    world.light.lerpVectors(lights[from], lights[to], f)
+    const arc = sin(Math.PI * f)
+    world.light.x += (from % 2 ? -1 : 1) * arc * 0.67 + 0.056 * sin(t * 0.89)
+    world.light.y += arc * 0.86 + 0.06 * cos(t * 1.3) + intro * 0.63 + 0.16 * lift
   }
 }
