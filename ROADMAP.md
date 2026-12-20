@@ -14,7 +14,7 @@ Work from the first unchecked item. Give each change a focused commit, run the c
 - [x] **19 · Stage and check each beat.** Checked Chrome frames forward and in reverse, including side views of the boot and locker (1.18–1.32, 5.32–5.83), piano crossing (3.11–3.53), carton and steps (0.46–1.34, 2.8, 3.5–3.8, 4.6–5.04). Separated the scarves, gave each fold a source, moved the keyboard back and held the fish drawing behind the door. Reviewed 1280×800, 844×390 and 390×844, reduced motion, repeated taps and restored 16-boat links. Repeated positions now fan out but launches can still overlap scenery. All 21 tests and build passed. The cover destination remains in 21.
 - [x] **20 · Give each courtyard a score.** Added a low chord, piano room resonance and a plucked handoff theme. Kept the unanswered bar free of new notes. Checked full offline mixes in Chrome, counted one sustained chord, 84 piano notes and 10 plucks, and verified no extra attacks on a chapter rewind. Measured silence before opt-in, on mute and with simulated tab hiding. Tightened lines after a local speech timing check. All 34 captions now fit the synthetic reading and all 23 tests and the production build passed. Listen for clicks and check the mix on hardware in 22.
 - [x] **21 · Rethink the film switcher.** Compared named arrows with a fixed row of all three titles. Kept the row for direct selection and a stable order. The current film is underlined, and the ending names the next film. Verified touch, keyboard focus, caption travel, reduced motion and restored links in Chrome and Firefox. Fixed a Firefox focus loss during the fade and a wrapped Play button in landscape. Checked seven cover sizes from 320×568 to 1440×900. All 23 tests and the build passed.
-- [ ] **22 · Listen and play on devices.** Carry forward the device pass from the first preview. Test touch, frame pacing, sound balance and reduced motion on physical phones and a second browser engine. Profile the entry bundle before changing loading or resolution budgets.
+- [ ] **22 · Listen and play on devices.** Chrome and Firefox browser checks finished. Physical phones and listening remain open. Check a full film on iPhone Safari and Android Chrome, rotating during a handoff. Verify touch travel, frame pacing, live reduced motion, sound after backgrounding, and the balance of paper, rain and music on speakers and headphones.
 
 ## Editorial brief for pass 18
 
@@ -38,6 +38,14 @@ Checked the [Moving Day preview](https://revamp.pluvia-art.pages.dev/#film=2) mu
 - **The origin of the boat is easy to miss.** Arrow keys advance by whole chapters. In Moving Day the first boat’s arrival starts at 2.07 and the next caption at 2.64. Neither is a resting point between 2 and 3. Let a reader step through every caption in either direction and keep the dots for larger jumps. Test this against each revised script before adding more lines.
 - **The boat and carton merge visually.** At the opening the boat overlaps the carton edge on screen. In short landscape its lower edge also nearly touches the caption. Check depth and clearance through the turn before moving anything. A thin strip of reflected light between hull and box may be enough if the geometry is clear.
 - **The cover gives no destination.** On the portrait Duet cover, “or swipe” appears above the numbered arrows. The left arrow took me to Night Shift, but the title was only visible after switching. Test a small preview of the next film’s folded paper beside its name. Keep the gesture hint explicit about direction and outcome.
+
+## Pass 22 · Browser checks
+
+Tested the local production build on Windows with touch emulation. Chrome 159 and Firefox 162 restored a 16-boat link, paused on a live reduced-motion change, rotated from 390×844 to 844×390, jumped to a chapter, rewound and switched films. Measured the output after mute in each browser. Chrome also scrubbed with touch in both axes and recovered from simulated WebGL context loss.
+
+- Fixed the first caption disappearing when paused near the opening. Kept an explicit zero after the audio fade and cleared space for the boats above the ending on small screens. All 24 tests and the production build passed.
+- Sampled animation frame intervals for 6.5 seconds at the start of Moving Day with sound on, 16 boats and a 390×844 viewport at device scale 1. Chrome's 95th percentile was 16.9 ms. Firefox's was 40.8 ms and its drawing buffer stepped down to 324×701. These short desktop runs do not predict phone performance.
+- The entry script is about 614 kB (165 kB compressed). The three paintings total 1.31 MB and all load before the first frame. Kept loading and resolution budgets unchanged pending hardware measurements.
 
 ## Parked · Drive the boat
 

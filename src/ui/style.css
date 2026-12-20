@@ -274,6 +274,10 @@ main:has(#status[hidden]) { animation: reveal 1.15s ease-out }
   #launch { gap: 6px }
   #launch svg { width: 24px }
 }
+@media (max-aspect-ratio: 1/1) and (max-height: 650px) {
+  .ending p { font-size: 16px; line-height: 1.2 }
+  .ending .actions { margin-top: 8px }
+}
 @media (max-height: 540px) {
   :root { --x: 4vw; --y: 2dvh }
   #intro { margin-bottom: 2dvh; font-size: 15px }
@@ -282,6 +286,9 @@ main:has(#status[hidden]) { animation: reveal 1.15s ease-out }
   nav { width: max(195px,41vw) }
   .transport, .ending .actions { margin-top: 6px }
   .ending button:focus-visible { outline-offset: 1px }
+}
+@media (max-height: 350px) {
+  .ending p { font-size: 16px; line-height: 1.2 }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::after, *::before { transition: none !important; animation: none !important }

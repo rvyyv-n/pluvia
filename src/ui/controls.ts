@@ -1,5 +1,5 @@
 import logo from '../../assets/pluvia.svg?raw'
-import { chapters, end, transport } from '../films/timeline'
+import { chapters, end, sceneAt, transport } from '../films/timeline'
 import { readFilm, filmHash } from './links'
 import { films, lineAt, readingStops } from '../films/scripts'
 import { soundtrack } from '../audio/sound'
@@ -36,7 +36,8 @@ export function controls(world: Stage) {
     return button
   })
   const media = matchMedia('(prefers-reduced-motion: reduce)')
-  const reduced = () => media.matches
+  let reduceMotion = media.matches
+  const reduced = () => reduceMotion
   const flower = new DOMParser().parseFromString(logo, 'image/svg+xml').querySelector('g')!
   document.querySelector('.brand svg')!.replaceChildren(flower)
   let player: ReturnType<typeof transport>
@@ -125,8 +126,9 @@ export function controls(world: Stage) {
     get('#sound span').textContent = enabled ? 'Sound on' : 'Sound off'
   })
   document.addEventListener('visibilitychange', () => audio?.play(enabled && !document.hidden), { signal })
-  media.addEventListener('change', () => {
-    if (reduced() && player.playing) player.play(false)
+  media.addEventListener('change', (event) => {
+    reduceMotion = event.matches
+    if (reduceMotion && player.playing) player.play(false)
     pointer.set(0, 0)
   }, { signal })
 
@@ -212,7 +214,7 @@ export function controls(world: Stage) {
     const { night, dusk } = world.u
     night.value += (Number(mood === 1) - night.value) * ease
     dusk.value += (Number(mood === 2) - dusk.value) * ease
-    const scene = p < 0.32 && !player.playing ? 'opening' : p >= end - 0.04 ? 'ending' : 'film'
+    const scene = sceneAt(p, player.playing, main.dataset.scene === 'opening')
     if (main.dataset.scene !== scene) {
       const focused = document.activeElement
       main.dataset.scene = scene

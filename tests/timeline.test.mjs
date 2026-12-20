@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { frame, chapters, wrap, transport, end } from '../src/films/timeline.ts'
+import { frame, chapters, wrap, transport, end, sceneAt } from '../src/films/timeline.ts'
 import { quality } from '../src/scene/quality.ts'
 
 test('each chapter holds on both sides of its centre, including the seam', () => {
@@ -93,4 +93,19 @@ test('autoplay yields to a gesture, then resumes from the scrubbed frame', () =>
   player.play(false)
   const paused = player.position
   assert.equal(player.tick(0.1), paused)
+})
+
+test('an early pause keeps the first caption and the controls until the cover is reached', () => {
+  assert.equal(sceneAt(0.1, false, true), 'opening')
+  const player = transport()
+  player.play(true)
+  assert.equal(sceneAt(0, player.playing, true), 'film')
+  for (let i = 0; i < 30; i++) player.tick(1 / 60)
+  player.play(false)
+  assert.ok(player.position > 0 && player.position < 0.32)
+  assert.equal(sceneAt(player.position, player.playing, false), 'film')
+  player.seek(0)
+  for (let i = 0; i < 120; i++) player.tick(1 / 60)
+  assert.equal(sceneAt(player.position, player.playing, false), 'opening')
+  assert.equal(sceneAt(end, false, false), 'ending')
 })

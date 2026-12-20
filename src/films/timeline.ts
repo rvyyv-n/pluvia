@@ -14,6 +14,13 @@ export function frame(position: number) {
 
 // The prologue and epilogue frame one turn of the reversible sculpture loop.
 export const end = chapters.length + 1
+
+export function sceneAt(position: number, playing: boolean, onCover: boolean) {
+  // Ignore small gestures on the cover, but keep the first caption visible when paused.
+  if (!playing && (position === 0 || (onCover && position < 0.32))) return 'opening'
+  return position >= end - 0.04 ? 'ending' : 'film'
+}
+
 const clamp = (p: number) => Math.max(0, Math.min(end, p))
 
 export function transport(start = 0, secondsPerUnit = 9) {

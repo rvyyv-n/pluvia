@@ -423,6 +423,7 @@ export function soundtrack() {
     } else {
       reset()
       master.gain.setTargetAtTime(0, now, 0.018)
+      master.gain.setValueAtTime(0, now + 0.24)
     }
   }
 
