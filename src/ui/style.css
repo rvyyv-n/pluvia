@@ -165,7 +165,7 @@ header button { pointer-events: auto }
   #preferences fieldset { margin: 3px 0 8px }
 }
 
-.opening, .picker, .film, .ending {
+.opening, .picker, .film, .ending, .sail {
   position: absolute;
   opacity: 0;
   visibility: hidden;
@@ -174,10 +174,13 @@ header button { pointer-events: auto }
 }
 [data-scene='opening'] :is(.opening,.picker),
 [data-scene='film'] .film,
-[data-scene='ending'] .ending { opacity: 1; visibility: visible; transition-delay: 0s }
+[data-scene='ending'] .ending,
+[data-scene='sail'] .sail { opacity: 1; visibility: visible; transition-delay: 0s }
 [data-scene='opening'] :is(.opening,.picker) button,
 [data-scene='film'] .film button,
-[data-scene='ending'] .ending :is(button,input) { pointer-events: auto }
+[data-scene='ending'] .ending :is(button,input),
+[data-scene='sail'] .sail button { pointer-events: auto }
+[data-scene='sail'] #launch { opacity: 0; visibility: hidden; pointer-events: none }
 .opening {
   container-type: inline-size;
   top: 48%;
@@ -248,7 +251,7 @@ h1 {
 #another svg { width: 18px }
 #launch { bottom: var(--bottom); right: max(var(--x),env(safe-area-inset-right)); font-size: 13px }
 #launch svg { width: 29px; height: 26px }
-.film, .ending {
+.film, .ending, .sail {
   left: 50%;
   transform: translateX(-50%);
   text-align: center;
@@ -263,7 +266,34 @@ h1 {
   white-space: pre-line;
   text-shadow: 0 1px 4px #000,0 2px 25px #000;
 }
+.sail p {
+  min-height: 1.4em;
+  font-size: clamp(16px, min(1.5vw, 2.5dvh), 23px);
+  line-height: 1.35;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+  text-shadow: 0 1px 4px #000, 0 2px 20px #000;
+}
+.sail-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 1.2dvh;
+  gap: 10px 24px;
+}
+.sail-bar span { opacity: .82; font-size: 13px }
+#back {
+  padding: 0 16px;
+  border: 1px solid #fff3d64d;
+  border-radius: 2px;
+  background: #06181e80;
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+}
+#back:hover { border-color: #ffc875; background: #0a242cb3 }
 .transport, .ending .actions { margin-top: 2dvh; gap: 24px; justify-content: center }
+.ending .actions { flex-wrap: wrap; row-gap: 8px }
 #play[aria-pressed='true'] .triangle, #play[aria-pressed='false'] .pause { display: none }
 nav { position: relative; width: min(34vw,430px); justify-content: space-between }
 nav::before, nav::after {
@@ -319,6 +349,7 @@ main:has(#status[hidden]) { animation: reveal 1.15s ease-out }
   #intro { margin-bottom: 2.2dvh; font-size: clamp(16px,4.3vw,22px) }
   main::before { background: linear-gradient(155deg,#00131b9c, transparent 69%) }
   .film, .ending { bottom: calc(var(--bottom) + 6dvh) }
+  .sail { bottom: var(--bottom) }
   .film p, .ending p { font-size: clamp(17px,4.9vw,27px) }
   nav { width: 65vw }
   .transport, .ending .actions { gap: 15px }
@@ -345,6 +376,7 @@ main:has(#status[hidden]) { animation: reveal 1.15s ease-out }
 @media (max-aspect-ratio: 1/1) and (max-height: 650px) {
   .ending p { font-size: 16px; line-height: 1.2 }
   .ending .actions { margin-top: 8px }
+  .sail-bar { margin-top: 6px; gap: 6px 14px }
 }
 @media (max-height: 540px) {
   :root { --x: 4vw; --y: 2dvh }

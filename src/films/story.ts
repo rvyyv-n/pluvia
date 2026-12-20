@@ -14,6 +14,7 @@ import { nightProps } from '../objects/night'
 import { movingProps } from '../objects/moving'
 import { musicProps } from '../objects/music'
 import { route } from './routes'
+import { SAIL_BOAT_SCALE, type SailPose } from './sail'
 
 function fragments(world: Stage, forms: Sculpture[]) {
   const r = random(621)
@@ -96,7 +97,9 @@ export function story(world: Stage) {
     retirement = V(0.51, 1.44, 1.21)
   const opening = V(-0.92, 1.01, 3.42)
   const ending = V(1.95, 0.38, 3.4)
-  return (playhead: number, t: number, reduced: boolean, film: number) => {
+  const sailingView = V(2.05, 0.28, 2.6)
+  return (playhead: number, t: number, reduced: boolean, film: number, cruise?: SailPose) => {
+    const s = cruise?.blend ?? 0
     for (let i = 0; i < sets.length; i++) sets[i](film === i ? playhead : 0)
     // Only the child's drawings come to life in the original glass cycle.
     const position = film === 0 ? nightCycle(playhead) : 0
@@ -113,32 +116,49 @@ export function story(world: Stage) {
           : smooth(0.35, 0.96, f))
     for (let i = 0; i < forms.length; i++) {
       const m = forms[i]
-      const loss = i === from ? outgoing : i === to ? incoming : 1
+      let loss = i === from ? outgoing : i === to ? incoming : 1
+      if (s > 0.001) loss = i === 0 ? loss * (1 - s) : Math.min(1, loss + s)
       m.uniforms.loss.value = loss
       m.body.visible = m.shell.visible = loss < 1
     }
     const loss = vessel.uniforms.loss
-    if (film === 0) loss.value = Math.max(loss.value, interval(playhead, 4.68, lockerEntrance, 5.38, 5.52))
+    if (film === 0) loss.value = Math.max(loss.value, interval(playhead, 4.68, lockerEntrance, 5.38, 5.52) * (1 - s))
     if (film === 2) {
       loss.value = Math.max(
         interval(playhead, 1.06, 1.32, 2.42, 2.71),
         interval(playhead, 3, 3.16, 3.44, 3.62),
-      )
+      ) * (1 - s)
     }
     vessel.body.visible = vessel.shell.visible = loss.value < 1
     world.u.shade.value = 1 - loss.value
     const crease = film === 2
-      ? interval(playhead, 3.16, 3.44, 3.7, 4.1) + 0.45 * interval(playhead, 4.84, 5.01, 5.04, 5.22)
+      ? (interval(playhead, 3.16, 3.44, 3.7, 4.1) + 0.45 * interval(playhead, 4.84, 5.01, 5.04, 5.22)) * (1 - s)
       : 0
     vessel.uniforms.bend.value = crease
     route(film, playhead, mark)
-    const [x, y, z, size, turn] = mark
+    let [x, y, z, size, turn] = mark
+    let roll = 0
+    let pitch = 0
+    if (cruise && s > 0.001) {
+      const baseTurn = ((turn + Math.PI) % tau + tau) % tau - Math.PI
+      let delta = (cruise.heading - baseTurn + Math.PI) % tau
+      if (delta < 0) delta += tau
+      delta -= Math.PI
+      x += (cruise.x - x) * s
+      y *= 1 - s
+      z += (cruise.z - z) * s
+      size += (SAIL_BOAT_SCALE - size) * s
+      turn = baseTurn + delta * s
+      roll = cruise.bank * s
+      pitch = cruise.pitch * s
+    }
     vessel.pose(t, reduced ? 0 : 1 - smooth(0, 0.2, y))
     vessel.body.position.x += x
     vessel.body.position.y += y
     vessel.body.position.z += z
     vessel.body.rotation.y += turn
-    vessel.body.rotation.x += crease * 0.74
+    vessel.body.rotation.x += crease * 0.74 + roll
+    vessel.body.rotation.z += pitch
     vessel.body.scale.setScalar(size)
     world.u.boatPose.value.set(x, y, z, size)
     sail(playhead, t, reduced, film)
@@ -172,8 +192,14 @@ export function story(world: Stage) {
     }
     const intro = 1 - smooth(0, 0.81, playhead)
     const home = smooth(5.52, 5.98, playhead)
-    world.u.wide.value = intro + home
-    world.u.home.value = home
+    world.u.wide.value = Math.max(intro + home, s)
+    world.u.home.value = Math.max(home, s)
     world.framing.lerp(opening, intro).lerp(ending, home)
+    if (cruise && s > 0.001) {
+      world.framing.lerp(sailingView, s)
+      world.track.set(cruise.x, cruise.z, s)
+    } else {
+      world.track.set(0, 0, 0)
+    }
   }
 }

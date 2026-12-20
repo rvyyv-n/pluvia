@@ -2,6 +2,7 @@ import logo from '../../assets/pluvia.svg?raw'
 import { chapters, end, sceneAt, transport } from '../films/timeline'
 import { readFilm, filmHash } from './links'
 import { films, lineAt, readingStops } from '../films/scripts'
+import { sailboat, type SailPose } from '../films/sail'
 import { settings } from './settings'
 import { soundtrack } from '../audio/sound'
 import type { Stage } from '../scene/stage'
@@ -23,8 +24,13 @@ export function controls(world: Stage) {
   const { signal } = controller
   const display = settings(world, signal)
   const picker = get('.picker')
-  const opening = get('.opening'), playback = get('.film'), ending = get('.ending')
+  const opening = get('.opening'), playback = get('.film'), ending = get('.ending'), sailUi = get('.sail')
+  const sailNote = get('#sail-note')
   let film = 0
+  const sailor = sailboat()
+  const held = new Set<string>()
+  let sailDrag = false
+  let lastPose: SailPose = sailor.pose()
   const destinations = films.map((story, i) => {
     const button = document.createElement('button')
     const number = document.createElement('span')
@@ -55,15 +61,35 @@ export function controls(world: Stage) {
   function toggle() {
     player.play(!player.playing)
   }
+  function exitSail(immediate = false) {
+    if (!sailor.active && !immediate) return
+    sailor.exit(immediate)
+    held.clear()
+    sailDrag = false
+    world.clearWake()
+  }
+  function enterSail() {
+    url.hidden = true
+    held.clear()
+    sailDrag = false
+    world.clearWake()
+    audio?.reset()
+    sailor.enter(film)
+    sailNote.textContent = ''
+  }
   function home() {
+    exitSail(true)
     audio?.reset()
     player = transport(0, films[film].secondsPerUnit)
   }
   click('#begin', () => player.play(true))
   click('#replay', () => {
+    exitSail(true)
     audio?.reset()
     player.play(true, true)
   })
+  click('#sail', enterSail)
+  click('#back', () => exitSail())
   click('.brand', home)
   click('#play', toggle)
   click('#hide', () => document.body.classList.add('immersive'))
@@ -80,6 +106,7 @@ export function controls(world: Stage) {
   })
   const share = get('#share'), url = get<HTMLInputElement>('.ending input')
   function select(index: number, start = 0) {
+    exitSail(true)
     film = (index + films.length) % films.length
     const story = films[film]
     player = transport(start, story.secondsPerUnit)
@@ -128,7 +155,11 @@ export function controls(world: Stage) {
     sound.setAttribute('aria-pressed', String(enabled))
     get('#sound span').textContent = enabled ? 'Sound on' : 'Sound off'
   })
-  document.addEventListener('visibilitychange', () => audio?.play(enabled && !document.hidden), { signal })
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) held.clear()
+    audio?.play(enabled && !document.hidden)
+  }, { signal })
+  window.addEventListener('blur', () => held.clear(), { signal })
   media.addEventListener('change', (event) => {
     reduceMotion = event.matches
     if (reduceMotion && player.playing) player.play(false)
@@ -162,12 +193,24 @@ export function controls(world: Stage) {
   window.addEventListener('keydown', (e) => {
     if (display.dialog.open || e.ctrlKey || e.metaKey || e.altKey) return
     if (e.code === 'KeyH') document.body.classList.toggle('immersive')
-    else if (e.key === 'Escape' || e.key === 'Tab') {
+    else if (e.key === 'Escape') {
       document.body.classList.remove('immersive')
-      if (e.key === 'Escape') url.hidden = true
+      url.hidden = true
+      if (sailor.active) {
+        exitSail()
+        e.preventDefault()
+      }
+      return
+    } else if (e.key === 'Tab') {
+      document.body.classList.remove('immersive')
       return
     } else if (e.target instanceof HTMLInputElement) return
-    else if (main.dataset.scene === 'opening' && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+    else if (sailor.active) {
+      if (e.key === 'Home') home()
+      else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
+        held.add(e.code)
+      } else return
+    } else if (main.dataset.scene === 'opening' && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
       change(film + (e.key === 'ArrowLeft' ? -1 : 1))
       if (picker.contains(document.activeElement)) destinations[film].focus()
     } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') player.step(1, beats, cue)
@@ -179,9 +222,13 @@ export function controls(world: Stage) {
     else return
     e.preventDefault()
   }, { signal })
+  window.addEventListener('keyup', (e) => {
+    held.delete(e.code)
+  }, { signal })
   window.addEventListener('wheel', (e) => {
     if (display.dialog.open || e.ctrlKey || e.metaKey) return
     e.preventDefault()
+    if (sailor.active) return
     const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
     const pixels = delta * (e.deltaMode === 1 ? 28 : e.deltaMode === 2 ? innerHeight : 1)
     player.scrub(Math.sign(pixels) * Math.min(0.24, Math.abs(pixels) / 720))
@@ -190,11 +237,23 @@ export function controls(world: Stage) {
   canvas.addEventListener('pointerdown', (e) => {
     if (!e.isPrimary || e.button !== 0) return
     canvas.setPointerCapture(e.pointerId)
+    if (sailor.active) {
+      sailDrag = true
+      const hit = world.ripple(e.clientX, e.clientY, reduced(), true)
+      if (hit) sailor.setTarget(hit.x, hit.z, true)
+      return
+    }
     drag = { x: e.clientX, y: e.clientY, start: player.position }
   }, { signal })
   canvas.addEventListener('pointermove', (e) => {
     if (!e.isPrimary) return
     if (!reduced()) pointer.set(2 * e.clientX / innerWidth - 1, 1 - 2 * e.clientY / innerHeight)
+    if (sailor.active) {
+      if (!sailDrag) return
+      const hit = world.ripple(e.clientX, e.clientY, reduced(), false)
+      if (hit) sailor.setTarget(hit.x, hit.z, true)
+      return
+    }
     if (!drag) return
     const dx = drag.x - e.clientX, dy = drag.y - e.clientY
     if (!drag.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 6)
@@ -205,27 +264,57 @@ export function controls(world: Stage) {
     }
   }, { signal })
   canvas.addEventListener('pointerup', (e) => {
-    if (e.isPrimary && drag && !drag.axis) cast(e.clientX, e.clientY)
+    if (!e.isPrimary) return
+    if (sailor.active) {
+      sailDrag = false
+      sailor.releaseTarget()
+      return
+    }
+    if (drag && !drag.axis) cast(e.clientX, e.clientY)
   }, { signal })
-  canvas.addEventListener('lostpointercapture', () => { drag = undefined }, { signal })
+  canvas.addEventListener('lostpointercapture', () => {
+    drag = undefined
+    if (sailDrag) {
+      sailDrag = false
+      sailor.releaseTarget()
+    }
+  }, { signal })
   canvas.addEventListener('pointerleave', () => pointer.set(0, 0), { signal })
 
   function update(dt: number, time: number) {
-    const p = display.dialog.open ? player.position : player.tick(dt, !!drag)
+    const paused = display.dialog.open
+    if (paused) held.clear()
+    const p = paused || sailor.active ? player.position : player.tick(dt, !!drag)
+    const forward = (held.has('ArrowUp') || held.has('KeyW') ? 1 : 0) - (held.has('ArrowDown') || held.has('KeyS') ? 1 : 0)
+    const turn = (held.has('ArrowLeft') || held.has('KeyA') ? 1 : 0) - (held.has('ArrowRight') || held.has('KeyD') ? 1 : 0)
+    const wake = paused ? null : sailor.step(dt, { forward, turn, target: null }, reduced())
+    if (wake) world.leaveWake(wake.x, wake.z, wake.strength)
+    lastPose = sailor.pose()
     const ease = 1 - Math.exp(-dt * 2.8)
     world.pointer.lerp(pointer, ease)
     const { night, dusk } = world.u
     night.value += (Number(mood === 1) - night.value) * ease
     dusk.value += (Number(mood === 2) - dusk.value) * ease
-    const scene = sceneAt(p, player.playing, main.dataset.scene === 'opening')
+    const scene = sailor.active ? 'sail' : sceneAt(p, player.playing, main.dataset.scene === 'opening')
     if (main.dataset.scene !== scene) {
+      const prevScene = main.dataset.scene
       const focused = document.activeElement
       main.dataset.scene = scene
       opening.inert = picker.inert = scene !== 'opening'
       playback.inert = scene !== 'film'
       ending.inert = scene !== 'ending'
+      sailUi.inert = scene !== 'sail'
       if (focused?.closest('[inert]')) {
-        const target = scene === 'opening' ? get('#begin') : scene === 'film' ? play : get('#replay')
+        const target =
+          scene === 'opening'
+            ? get('#begin')
+            : scene === 'film'
+              ? play
+              : scene === 'sail'
+                ? get('#back')
+                : prevScene === 'sail'
+                  ? get('#sail')
+                  : get('#replay')
         target.focus({ preventScroll: true })
       }
       if (scene !== 'ending') url.hidden = true
@@ -246,16 +335,17 @@ export function controls(world: Stage) {
       if (player.playing && !reduced()) caption.animate({ opacity: [0, 1] }, 180)
     }
     nav.style.setProperty('--progress', String(Math.max(0, (p - 1) / chapters.length)))
-    if (enabled) audio?.update(time, p, dt, player.playing && !display.dialog.open, player.jumping)
+    if (enabled) audio?.update(time, p, dt, !sailor.active && player.playing && !paused, player.jumping || sailor.active)
     return p
   }
   function dispose() {
     clearTimeout(copied)
+    held.clear()
     display.dialog.close()
     controller.abort()
     picker.replaceChildren()
     nav.replaceChildren()
     void audio?.dispose()
   }
-  return { update, reduced, dispose, settings: display, get film() { return film } }
+  return { update, reduced, dispose, settings: display, get film() { return film }, get sail() { return lastPose } }
 }

@@ -5,6 +5,7 @@ uniform vec4 boatPose;
 uniform mat4 viewToWorld;
 uniform vec2 lens, drift;
 uniform vec3 impacts[4];
+uniform vec4 wake[6];
 uniform float time, night, dusk, shade;
 
 vec2 waves(vec2 p){
@@ -64,6 +65,15 @@ void main() {
         vec2 wake=ring((p-hit.xy)*.4,age);
         rip+=wake*1.4;
         sparkle+=length(wake);
+      }
+    }
+    for(int i=0;i<6;i++){
+      vec4 w=wake[i];
+      if(w.w>.001){
+        float age=(time-w.z)*.56;
+        if(age>=0. && age<.88){
+          rip+=ring((p-w.xy)*.62,age)*(.78*w.w);
+        }
       }
     }
     vec2 relative=p-boatPose.xz;

@@ -94,6 +94,7 @@
         <p id="closing" aria-live="polite"></p>
         <div class="actions">
           <button id="replay">Replay</button>
+          <button id="sail">Sail</button>
           <button id="share">Copy link</button>
           <button id="another">
             <span></span>
@@ -102,6 +103,14 @@
         </div>
         <input hidden readonly aria-label="Copy this film link" />
       </div>
+      <section class="sail" inert aria-label="Free sailing">
+        <p id="sail-note" aria-live="polite"></p>
+        <div class="sail-bar">
+          <span class="desktop">Arrows or WASD, or click the pool to sail</span>
+          <span class="touch">Tap or drag the water to sail</span>
+          <button id="back">Back to ending</button>
+        </div>
+      </section>
       <button id="launch" aria-label="Launch a paper boat">
         <svg viewBox="0 0 32 26"><path d="M1 8l16 6 14-6-7 12H8L1 8Zm7 2L15 2l8 9M15 2l2 12M8 24q4-2 8 0t8 0"/></svg>
         <span>Tap the water to sail a boat</span>

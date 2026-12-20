@@ -91,6 +91,7 @@ export function stage(canvas: HTMLCanvasElement, initialFilm = 0) {
     drift: { value: new T.Vector2() },
     viewToWorld: { value: camera.matrixWorld },
     impacts: { value: Array.from({ length: 4 }, () => new T.Vector3(0, 0, -9)) },
+    wake: { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, -9, 0)) },
     time: { value: 0 },
     focus: { value: 8 },
     boatPose: { value: new T.Vector4() },
@@ -137,6 +138,7 @@ export function stage(canvas: HTMLCanvasElement, initialFilm = 0) {
   const pointer = new T.Vector2()
   const look = new T.Vector3()
   const framing = new T.Vector3(0, 0.76, 0)
+  const track = new T.Vector3()
   const launches: { x: number; z: number; born: number }[] = []
   function resize(mode: Quality, scale: number) {
     const { clientWidth: w, clientHeight: h } = canvas
@@ -167,19 +169,24 @@ export function stage(canvas: HTMLCanvasElement, initialFilm = 0) {
     const bookend = u.wide.value
     const offset = Math.max(0, Math.min(1, (camera.aspect - 0.92) * 3))
       * bookend * (1 - u.home.value) * Math.min(3, camera.aspect * 1.14)
+    const sailing = track.z
+    const followX = track.x * 0.42 * sailing
+    const lookX = track.x * 0.52 * sailing
+    const followZ = track.y * 0.25 * sailing
+    const lookZ = track.y * 0.28 * sailing
     camera.position.set(
-      (0.34 * Math.sin(t * 0.17) + pointer.x * 0.2) * Math.min(1, camera.aspect) - offset,
-      2.51 + framing.x + pointer.y * 0.13 + u.wide.value * portrait * 2,
-      8 + framing.z * (1 - portrait * 0.86) + 0.12 * Math.cos(t * 0.27) + reveal * 2,
+      (0.34 * Math.sin(t * 0.17) + pointer.x * 0.2) * Math.min(1, camera.aspect) * (1 - sailing * 0.85) - offset + followX,
+      2.51 + framing.x + pointer.y * 0.13 * (1 - sailing * 0.85) + u.wide.value * portrait * 2 * (1 - sailing * 0.55),
+      8 + framing.z * (1 - portrait * 0.86 * (1 - sailing * 0.78)) + 0.12 * Math.cos(t * 0.27) * (1 - sailing) + reveal * 2 + followZ,
     )
-    look.set(-offset, framing.y + u.wide.value * portrait * 2, 0)
+    look.set(-offset + lookX, framing.y + u.wide.value * portrait * 2 * (1 - sailing * 0.78), lookZ)
     camera.lookAt(look)
     u.focus.value = camera.position.distanceTo(look)
-    u.focus.value += Math.min(1.55, Math.max(0, -u.boatPose.value.z)) * u.dusk.value
-    u.drift.value.set((camera.position.x + offset) * 0.041, pointer.y * 0.013)
+    u.focus.value += Math.min(1.55, Math.max(0, -u.boatPose.value.z)) * u.dusk.value * (1 - sailing)
+    u.drift.value.set((camera.position.x + offset - followX) * 0.041, pointer.y * 0.013 * (1 - sailing))
     mirror.position.copy(camera.position)
     mirror.position.y *= -1
-    mirror.lookAt(-offset, -look.y, 0)
+    mirror.lookAt(-offset + lookX, -look.y, lookZ)
     renderer.setRenderTarget(slopes)
     renderer.clear()
     renderer.render(rings, camera)
@@ -208,18 +215,26 @@ export function stage(canvas: HTMLCanvasElement, initialFilm = 0) {
   }
   const hit = new T.Vector3()
   let drop = 0
-  function ripple(x: number, y: number, reduced: boolean) {
+  let wakeDrop = 0
+  function ripple(x: number, y: number, reduced: boolean, emit = true) {
     hit
       .set((2 * x) / canvas.clientWidth - 1, 1 - (2 * y) / canvas.clientHeight, 0.5)
       .unproject(camera)
     hit.sub(camera.position).normalize()
     if (hit.y >= -camera.position.y / 26) return
     hit.multiplyScalar(-camera.position.y / hit.y).add(camera.position)
-    if (reduced) return hit
+    if (reduced || !emit) return hit
     u.touch.value = u.time.value
     u.impacts.value[drop].set(hit.x, hit.z, u.time.value)
     drop = (drop + 1) % u.impacts.value.length
     return hit
+  }
+  function leaveWake(x: number, z: number, strength = 1) {
+    u.wake.value[wakeDrop].set(x, z, u.time.value, strength)
+    wakeDrop = (wakeDrop + 1) % u.wake.value.length
+  }
+  function clearWake() {
+    for (const mark of u.wake.value) mark.set(0, 0, -9, 0)
   }
   function releaseResources() {
     for (const root of [pool, lens, defocus, scene, glass, weather, rings])
@@ -243,6 +258,6 @@ export function stage(canvas: HTMLCanvasElement, initialFilm = 0) {
     releaseResources()
     renderer.dispose()
   }
-  return { ready, preload, u, scene, glass, weather, rings, framing, launches, pointer, ripple, resize, render, dispose }
+  return { ready, preload, u, scene, glass, weather, rings, framing, track, launches, pointer, ripple, leaveWake, clearWake, resize, render, dispose }
 }
 export type Stage = ReturnType<typeof stage>

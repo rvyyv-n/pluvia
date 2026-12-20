@@ -435,11 +435,29 @@ export function soundtrack() {
     effect('splash', pan, now)
   }
 
+  function cue(kind: Effect, pan = 0) {
+    if (disposed || !playing || ctx.state !== 'running') return
+    effect(kind, Math.max(-0.85, Math.min(0.85, pan)), ctx.currentTime)
+  }
+
+  function note(frequency: number, pan = 0, warmth = 1, delay = 0) {
+    if (disposed || !playing || ctx.state !== 'running') return
+    piano(frequency, 0.3, 1.55, pan, ctx.currentTime + Math.max(0, delay), warmth)
+  }
+
+  function chime(frequencies: readonly number[], spacing = 0.16) {
+    if (disposed || !playing || ctx.state !== 'running') return
+    const now = ctx.currentTime
+    for (let i = 0; i < frequencies.length; i++) {
+      pluck(frequencies[i], now + i * spacing)
+    }
+  }
+
   function dispose() {
     disposed = true
     playing = false
     return ctx.state === 'closed' ? Promise.resolve() : ctx.close()
   }
 
-  return { play, select, reset, update, splash, dispose }
+  return { play, select, reset, update, splash, cue, note, chime, dispose }
 }
