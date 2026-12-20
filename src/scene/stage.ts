@@ -33,9 +33,12 @@ export function stage(canvas: HTMLCanvasElement, initialFilm = 0) {
   const forest = grove(),
     noise = waveNoise()
   let disposed = false
-  const views = ['shift', 'piano', 'moving'].map(name => {
-    const texture = new T.Texture<HTMLImageElement | HTMLCanvasElement>(forest.image)
-    texture.needsUpdate = true
+  const names = ['shift', 'piano', 'moving'] as const
+  const views = names.map((name) => {
+    const fallback = new T.Texture(forest.image)
+    fallback.needsUpdate = true
+    const uniform = { value: fallback as T.Texture }
+    let texture: T.Texture = fallback
     let loading: Promise<void> | undefined
     function load() {
       if (loading) return loading
@@ -44,8 +47,11 @@ export function stage(canvas: HTMLCanvasElement, initialFilm = 0) {
         image.decoding = 'async'
         image.onload = () => {
           if (!disposed) {
-            texture.image = image
-            texture.needsUpdate = true
+            const loaded = new T.Texture(image)
+            loaded.needsUpdate = true
+            texture.dispose()
+            texture = loaded
+            uniform.value = loaded
           }
           resolve()
         }
@@ -54,7 +60,11 @@ export function stage(canvas: HTMLCanvasElement, initialFilm = 0) {
       })
       return loading
     }
-    return { texture, load }
+    return {
+      get texture() { return texture },
+      uniform,
+      load,
+    }
   })
   const first = ((initialFilm % views.length) + views.length) % views.length
   function preload(film: number) {
@@ -70,9 +80,9 @@ export function stage(canvas: HTMLCanvasElement, initialFilm = 0) {
     }, 180)
   })
   const u = {
-    shift: { value: views[0].texture },
-    piano: { value: views[1].texture },
-    moving: { value: views[2].texture },
+    shift: views[0].uniform,
+    piano: views[1].uniform,
+    moving: views[2].uniform,
     depthOfField: { value: 1 },
     filmGrain: { value: 1 },
     wide: { value: 0 },

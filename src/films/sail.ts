@@ -162,7 +162,7 @@ function makeDuet(): DuetCourtyard {
   return {
     keys: DUET_KEY_FREQUENCIES.map((frequency, i) => ({
       x: (i - 3) * 0.7,
-      z: -0.58,
+      z: -0.5,
       frequency,
       depth: 0,
       side: -1,
@@ -437,10 +437,10 @@ export function sailboat() {
           if (!item.collected) list.push({ x: item.x, z: item.z, tint: 0xffd598, radius: 0.36, pulse })
         }
       } else {
-        list.push({ x: NIGHT_BOOTS.x + 0.35, z: NIGHT_BOOTS.z + 0.72, tint: 0xffb36c, radius: 0.52, pulse })
+        list.push({ x: NIGHT_BOOTS.x + 0.35, z: NIGHT_BOOTS.z + 1.02, tint: 0xffb36c, radius: 0.5, pulse })
       }
       if (night.delivered >= 3 && !night.lockerVisited) {
-        list.push({ x: NIGHT_LOCKER.x - 0.35, z: NIGHT_LOCKER.z + 0.85, tint: 0x9de6de, radius: 0.55, pulse })
+        list.push({ x: NIGHT_LOCKER.x - 0.35, z: NIGHT_LOCKER.z + 1.05, tint: 0x9de6de, radius: 0.52, pulse })
       }
       return list
     }

@@ -67,14 +67,14 @@ export function fleet(world: Stage) {
   const mesh = new T.InstancedMesh(paper(3).geometry(), group.solid, 64)
   group.body.add(mesh)
   mesh.frustumCulled = false
-  const ringGeo = new T.RingGeometry(0.76, 1, 28)
+  const ringGeo = new T.RingGeometry(0.84, 0.98, 32)
   ringGeo.rotateX(-Math.PI / 2)
   const beacons = new T.InstancedMesh(
     ringGeo,
     new T.MeshBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.62,
+      opacity: 0.45,
       depthWrite: false,
       side: T.DoubleSide,
     }),
