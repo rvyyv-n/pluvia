@@ -16,7 +16,7 @@ export function frame(position: number) {
 export const end = chapters.length + 1
 const clamp = (p: number) => Math.max(0, Math.min(end, p))
 
-export function transport(start = 0) {
+export function transport(start = 0, secondsPerUnit = 9) {
   let position = clamp(start)
   let target = position
   let velocity = 0
@@ -42,7 +42,7 @@ export function transport(start = 0) {
   }
   function tick(dt: number, dragging = false) {
     if (!dragging && Math.abs(target - position) < 0.02) hold = Math.max(0, hold - dt)
-    if (playing && !dragging && !hold) target = clamp(target + dt / 9)
+    if (playing && !dragging && !hold) target = clamp(target + dt / secondsPerUnit)
     // Exact critically damped spring with a moving limit on distant seeks.
     const rate = dragging ? 16 : 8
     const reach = (dragging ? 1.9 : 1.06) * 2 / rate
@@ -62,6 +62,14 @@ export function transport(start = 0) {
     play, seek, scrub, tick,
     get position() { return position },
     get playing() { return playing },
-    step: (dir: number) => seek(Math.round(target) + dir),
+    step(dir: number, stops: readonly number[], cue?: (p: number) => number) {
+      const origin = playing ? position : target
+      play(false)
+      const other = (p: number) => !cue || cue(p) !== cue(origin)
+      const next = dir > 0
+        ? stops.find(p => p > origin && other(p))
+        : [...stops].reverse().find(p => p < origin && other(p))
+      seek(next ?? (dir > 0 ? end : 0))
+    },
   }
 }

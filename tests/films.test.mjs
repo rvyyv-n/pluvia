@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { films, lineAt } from '../src/films/scripts.ts'
+import { films, lineAt, readingStops } from '../src/films/scripts.ts'
 import { end, transport } from '../src/films/timeline.ts'
 import { filmHash, readFilm } from '../src/ui/links.ts'
 
@@ -36,25 +36,64 @@ test('legacy links open at the end with their weather and one boat per star', ()
   }
 })
 
-test('autoplay gives each sentence time to read and reversing recovers every cue', () => {
-  const player = transport()
-  player.play(true)
-  const durations = new Map()
-  while (player.playing) {
-    const p = player.tick(1 / 60)
-    if (p >= end - 0.04) break
-    const line = lineAt(p)
-    durations.set(line, (durations.get(line) ?? 0) + 1 / 60)
-  }
+test('each film gives every caption reading time and reversing recovers every cue', () => {
   for (const film of films) {
-    assert.deepEqual([...durations.keys()], film.lines.map((_, i) => i))
-    for (const duration of durations.values()) assert.ok(duration >= 4.5)
+    const player = transport(0, film.secondsPerUnit)
+    player.play(true)
+    const durations = new Map()
+    const order = film.lines.map((_, i) => i)
+    while (player.playing) {
+      const p = player.tick(1 / 60)
+      if (p >= end - 0.04) break
+      const line = lineAt(film, p)
+      if (line >= 0) durations.set(line, (durations.get(line) ?? 0) + 1 / 60)
+    }
+    assert.deepEqual([...durations.keys()], order)
+    for (const [i, duration] of durations) {
+      if (film.lines[i][1]) assert.ok(duration >= 4.5, film.title + ' line ' + i + ' lasted ' + duration)
+    }
+    for (const [i, [start]] of film.lines.entries()) {
+      assert.equal(lineAt(film, start), i)
+      assert.equal(lineAt(film, start - 0.0001), i - 1)
+    }
+    player.seek(0)
+    const reverse = new Set()
+    for (let i = 0; i < 600; i++) {
+      const p = player.tick(1 / 60)
+      if (p < end - 0.04) reverse.add(lineAt(film, p))
+    }
+    assert.deepEqual([...reverse], order.reverse())
   }
-  assert.equal(lineAt(2), 2)
-  assert.equal(lineAt(3), 4)
-  assert.equal(lineAt(4), 6)
-  player.seek(0)
-  const reverse = new Set()
-  for (let i = 0; i < 600; i++) reverse.add(lineAt(player.tick(1 / 60)))
-  assert.deepEqual([...reverse], [...durations.keys()].reverse())
+})
+
+test('arrows hold each caption in order, including after rapid reversal and at the bookends', () => {
+  for (const film of films) {
+    const stops = readingStops(film)
+    const player = transport(0, film.secondsPerUnit)
+    const captions = film.lines.filter(([, text]) => text)
+    assert.equal(stops.length, captions.length)
+    const settle = () => {
+      for (let i = 0; i < 240; i++) player.tick(1 / 60)
+      assert.equal(player.playing, false)
+    }
+    const cue = p => p === 0 ? -1 : lineAt(film, p)
+    player.play(true)
+    player.step(1, stops, cue)
+    player.step(1, stops, cue)
+    player.step(-1, stops, cue)
+    settle()
+    assert.equal(player.position, stops[0])
+    for (const dir of [1, -1]) {
+      for (let i = dir > 0 ? 0 : stops.length - 1; stops[i] !== undefined; i += dir) {
+        if (dir < 0 || i > 0) player.step(dir, stops, cue)
+        settle()
+        assert.equal(player.position, stops[i])
+        assert.ok(player.position >= 0.32 && player.position < end - 0.04)
+        assert.deepEqual(film.lines[lineAt(film, player.position)], captions[i])
+      }
+      player.step(dir, stops, cue)
+      settle()
+      assert.equal(player.position, dir > 0 ? end : 0)
+    }
+  }
 })

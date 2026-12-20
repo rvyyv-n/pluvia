@@ -1,5 +1,5 @@
 import type { Stage } from '../scene/stage'
-import { keyDepth, notes, pendulumAngle } from '../films/score'
+import { duetSeconds, keyDepth, notes, pendulumAngle } from '../films/score'
 import { smooth } from '../films/timeline'
 import { group, rise, interval, type Workshop } from './props'
 
@@ -87,7 +87,7 @@ export function musicProps(world: Stage, { box, oval, label }: Workshop) {
       right = 6
     for (const chime of chimes) chime.visible = false
     for (const { at, side, frequency } of notes) {
-      const age = ((p - at) * 9) / 1.68
+      const age = ((p - at) * duetSeconds) / 1.68
       if (age < 0 || age >= 1 || (side < 0 ? left >= 6 : right >= 12)) continue
       const chime = chimes[side < 0 ? left++ : right++]
       chime.visible = true

@@ -1,7 +1,7 @@
 import logo from '../../assets/pluvia.svg?raw'
 import { chapters, end, transport } from '../films/timeline'
 import { readFilm, filmHash } from './links'
-import { films, lineAt } from '../films/scripts'
+import { films, lineAt, readingStops } from '../films/scripts'
 import { soundtrack } from '../audio/sound'
 import type { Stage } from '../scene/stage'
 
@@ -25,7 +25,9 @@ export function controls(world: Stage) {
   const flower = new DOMParser().parseFromString(logo, 'image/svg+xml').querySelector('g')!
   document.querySelector('.brand svg')!.replaceChildren(flower)
   let film = 0
-  let player = transport()
+  let player: ReturnType<typeof transport>
+  let beats: number[] = []
+  const cue = (p: number) => p === 0 ? -1 : lineAt(films[film], p)
   const pointer = world.pointer.clone()
   let audio: ReturnType<typeof soundtrack> | undefined
   let enabled = false, active = -1, beat = -1, mood = 1
@@ -37,7 +39,7 @@ export function controls(world: Stage) {
     player.play(!player.playing)
   }
   function home() {
-    player = transport()
+    player = transport(0, films[film].secondsPerUnit)
     main.dataset.scene = 'opening'
   }
   click('#begin', () => player.play(true))
@@ -47,6 +49,7 @@ export function controls(world: Stage) {
   click('#hide', () => document.body.classList.add('immersive'))
   click('#show', () => document.body.classList.remove('immersive'))
 
+  const chapterStops = Array.from({ length: end }, (_, i) => i + 1)
   const stops = [...chapters, 'Homecoming'].map((chapter, i) => {
     const button = document.createElement('button')
     button.setAttribute('aria-label', chapter)
@@ -56,9 +59,11 @@ export function controls(world: Stage) {
     return button
   })
   const share = get('#share'), url = get<HTMLInputElement>('input')
-  function select(index: number) {
+  function select(index: number, start = 0) {
     film = (index + films.length) % films.length
     const story = films[film]
+    player = transport(start, story.secondsPerUnit)
+    beats = readingStops(story)
     title.textContent = story.title
     stops.forEach((stop,i) => {
       stop.title = descriptions[film][i]
@@ -74,7 +79,6 @@ export function controls(world: Stage) {
     audio?.weather(mood)
   }
   function change(direction: number) {
-    home()
     select(film + direction)
     history.replaceState(null, '', location.pathname + filmHash(film, world.launches))
   }
@@ -82,8 +86,7 @@ export function controls(world: Stage) {
     const saved = readFilm(location.hash)
     world.launches.length = 0
     if (saved) world.launches.push(...saved.launches)
-    player = transport(saved?.legacy ? end : 0)
-    select(saved?.film ?? 0)
+    select(saved?.film ?? 0, saved?.legacy ? end : 0)
     world.u.night.value = Number(mood === 1)
     world.u.dusk.value = Number(mood === 2)
     get('#launch span').textContent = world.launches.length ? 'Launch another boat' : 'Tap the water to sail a boat'
@@ -141,8 +144,9 @@ export function controls(world: Stage) {
     } else if (e.target instanceof HTMLInputElement) return
     else if (main.dataset.scene === 'opening' && ['ArrowLeft', 'ArrowRight'].includes(e.key))
       change(e.key === 'ArrowLeft' ? -1 : 1)
-    else if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) player.step(1)
-    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) player.step(-1)
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') player.step(1, beats, cue)
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') player.step(-1, beats, cue)
+    else if (e.key === 'PageDown' || e.key === 'PageUp') player.step(e.key === 'PageDown' ? 1 : -1, chapterStops)
     else if (e.key === 'Home') home()
     else if (e.key === 'End') player.seek(end)
     else if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) toggle()
@@ -201,10 +205,10 @@ export function controls(world: Stage) {
       )
       canvas.setAttribute('aria-label', descriptions[film][active])
     }
-    const line = lineAt(p)
+    const line = lineAt(films[film], p)
     if (beat !== line) {
       beat = line
-      caption.textContent = films[film].lines[beat]
+      caption.textContent = films[film].lines[beat]?.[1] ?? ''
       if (player.playing && !reduced()) caption.animate({ opacity: [0, 1] }, 410)
     }
     nav.style.setProperty('--progress', String(Math.max(0, (p - 1) / chapters.length)))

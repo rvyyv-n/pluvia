@@ -1,3 +1,6 @@
+import { films } from './scripts.ts'
+
+export const duetSeconds = films[1].secondsPerUnit
 const D3 = 146.83,
   A3 = 220.0,
   B3 = 246.94,
@@ -120,7 +123,7 @@ const DUET: readonly (readonly Step[])[] = [
 const entrances = [0.33, 0.88, 1.69, 2.66, 3.68, 4.92, 5.65]
 export const notes = DUET.flatMap((phrase, i) =>
   phrase.map(([offset, frequency, velocity, duration, side]) => ({
-    at: entrances[i] + offset / 9,
+    at: entrances[i] + offset / duetSeconds,
     frequency,
     velocity,
     duration,
@@ -130,7 +133,7 @@ export const notes = DUET.flatMap((phrase, i) =>
 export function keyDepth(frequency: number, p: number) {
   let depth = 0
   for (const note of notes) {
-    const age = (p - note.at) * 9
+    const age = (p - note.at) * duetSeconds
     if (note.frequency === frequency && age >= 0 && age < 0.42)
       depth = Math.max(depth, Math.min(1, age * 31, (0.42 - age) * 4))
   }
@@ -138,7 +141,7 @@ export function keyDepth(frequency: number, p: number) {
 }
 export function metronome(p: number) {
   const tempo = Math.min(4.32, p) + Math.max(0, p - 4.88)
-  return ((tempo - 0.33) * 9) / 0.48
+  return ((tempo - 0.33) * duetSeconds) / 0.48
 }
 export function pendulumAngle(p: number) {
   return 0.39 * Math.sin(metronome(p) * Math.PI)
