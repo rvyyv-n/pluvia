@@ -1,5 +1,6 @@
 import './ui/style.css'
 import { controls } from './ui/controls'
+import { readFilm } from './ui/links'
 import { atmosphere } from './scene/atmosphere'
 import { story } from './films/story'
 import { quality } from './scene/quality'
@@ -9,7 +10,7 @@ import { smooth } from './films/timeline'
 const status = document.querySelector<HTMLElement>('#status')!
 try {
   const canvas = document.querySelector('canvas')!
-  const world = stage(canvas)
+  const world = stage(canvas, readFilm(location.hash)?.film ?? 0)
   let resolution = quality()
   atmosphere(world)
   const pose = story(world)

@@ -8,7 +8,7 @@ const screen = `
 varying vec2 uv0;
 void main(){ uv0=uv; gl_Position=vec4(position.xy,1.,1.); }`
 
-export function stage(canvas: HTMLCanvasElement) {
+export function stage(canvas: HTMLCanvasElement, initialFilm = 0) {
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   renderer.autoClear = false
   function clearReflection() {
@@ -32,22 +32,43 @@ export function stage(canvas: HTMLCanvasElement) {
   })
   const forest = grove(),
     noise = waveNoise()
+  let disposed = false
   const views = ['shift', 'piano', 'moving'].map(name => {
-    const texture = new T.Texture()
-    const image = new Image()
-    const loaded = new Promise<void>((resolve) => {
-      function load(source: HTMLImageElement | HTMLCanvasElement) {
-        texture.image = source
-        texture.needsUpdate = true
-        resolve()
-      }
-      image.onload = () => load(image)
-      image.onerror = () => load(forest.image)
-      image.src = '/courtyards/' + name + '.webp'
-    })
-    return { texture, loaded }
+    const texture = new T.Texture<HTMLImageElement | HTMLCanvasElement>(forest.image)
+    texture.needsUpdate = true
+    let loading: Promise<void> | undefined
+    function load() {
+      if (loading) return loading
+      loading = new Promise<void>((resolve) => {
+        const image = new Image()
+        image.decoding = 'async'
+        image.onload = () => {
+          if (!disposed) {
+            texture.image = image
+            texture.needsUpdate = true
+          }
+          resolve()
+        }
+        image.onerror = () => resolve()
+        image.src = '/courtyards/' + name + '.webp'
+      })
+      return loading
+    }
+    return { texture, load }
   })
-  const ready = Promise.all(views.map(view => view.loaded))
+  const first = ((initialFilm % views.length) + views.length) % views.length
+  function preload(film: number) {
+    const index = ((film % views.length) + views.length) % views.length
+    return views[index].load()
+  }
+  let idle = 0
+  const ready = preload(first).then(() => {
+    if (disposed) return
+    idle = window.setTimeout(() => {
+      if (disposed) return
+      for (let i = 0; i < views.length; i++) if (i !== first) void views[i].load()
+    }, 180)
+  })
   const u = {
     shift: { value: views[0].texture },
     piano: { value: views[1].texture },
@@ -215,11 +236,13 @@ export function stage(canvas: HTMLCanvasElement) {
   // Detach the old context's disposal listeners before Three uploads these assets again.
   canvas.addEventListener('webglcontextlost', releaseResources)
   function dispose() {
+    disposed = true
+    clearTimeout(idle)
     canvas.removeEventListener('webglcontextlost', releaseResources)
     canvas.removeEventListener('webglcontextrestored', clearReflection)
     releaseResources()
     renderer.dispose()
   }
-  return { ready, u, scene, glass, weather, rings, framing, launches, pointer, ripple, resize, render, dispose }
+  return { ready, preload, u, scene, glass, weather, rings, framing, launches, pointer, ripple, resize, render, dispose }
 }
 export type Stage = ReturnType<typeof stage>

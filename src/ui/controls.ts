@@ -101,6 +101,7 @@ export function controls(world: Stage) {
     mood = story.mood
     beat = -1
     url.hidden = true
+    void world.preload(film)
     audio?.select(film, mood)
   }
   function change(index: number) {
