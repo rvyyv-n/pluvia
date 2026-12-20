@@ -1,18 +1,21 @@
-import './style.css'
-import { controls } from './controls'
-import { atmosphere } from './atmosphere'
-import { story } from './story'
-import { quality } from './quality'
-import { stage } from './stage'
+import './ui/style.css'
+import { controls } from './ui/controls'
+import { readFilm } from './ui/links'
+import { atmosphere } from './scene/atmosphere'
+import { story } from './films/story'
+import { quality } from './scene/quality'
+import { stage } from './scene/stage'
+import { smooth } from './films/timeline'
 
 const status = document.querySelector<HTMLElement>('#status')!
 try {
   const canvas = document.querySelector('canvas')!
-  const world = stage(canvas)
-  const resolution = quality()
+  const world = stage(canvas, readFilm(location.hash)?.film ?? 0)
+  let resolution = quality()
   atmosphere(world)
   const pose = story(world)
   const ui = controls(world)
+  let mode = ui.settings.quality
   let resized = true
   let lost = false
   function contextLost(e: Event) {
@@ -32,6 +35,8 @@ try {
     resized = true
   })
   observer.observe(document.body)
+  let disposed = false
+  let opened = 0
   let frame = 0,
     time = 0,
     last = performance.now()
@@ -39,24 +44,30 @@ try {
     const elapsed = (now - last) / 1000
     const dt = Math.min(elapsed, 0.12)
     last = now
-    if (!document.hidden && !lost) {
-      if (!ui.reduced()) {
-        time += dt
-        if (resolution.sample(elapsed)) resized = true
-      }
-      const state = ui.update(dt, time)
-      if (resized) world.resize(resolution.scale())
-      if (resized || state.render) {
-        pose(state.position, time)
-        world.render(time)
-      }
+    if ((!document.hidden || !frame) && !lost) {
+      time += ui.reduced() ? dt * 0.35 : dt
+      if (mode !== ui.settings.quality) {
+        mode = ui.settings.quality
+        resolution = quality()
+        resized = true
+      } else if (mode !== 'high' && resolution.sample(elapsed)) resized = true
+      const position = ui.update(dt, time)
+      if (resized) world.resize(mode, resolution.scale())
+      pose(position, time, ui.reduced(), ui.film, ui.sail)
+      const reveal = ui.reduced() ? 0 : (1 - smooth(0, 2200, now - opened)) * (1 - smooth(0, 0.5, position))
+      world.render(time, reveal)
       resized = false
     }
     frame = requestAnimationFrame(tick)
   }
-  tick(last)
-  status.hidden = true
+  void world.ready.then(() => {
+    if (disposed) return
+    opened = last = performance.now()
+    tick(opened)
+    if (!lost) status.hidden = true
+  })
   function dispose() {
+    disposed = true
     canvas.removeEventListener('webglcontextlost', contextLost)
     canvas.removeEventListener('webglcontextrestored', contextRestored)
     cancelAnimationFrame(frame)
