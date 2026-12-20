@@ -2,6 +2,7 @@ import logo from '../../assets/pluvia.svg?raw'
 import { chapters, end, sceneAt, transport } from '../films/timeline'
 import { readFilm, filmHash } from './links'
 import { films, lineAt, readingStops } from '../films/scripts'
+import { settings } from './settings'
 import { soundtrack } from '../audio/sound'
 import type { Stage } from '../scene/stage'
 
@@ -20,6 +21,7 @@ export function controls(world: Stage) {
   const nav = get('nav'), title = get('h1')
   const controller = new AbortController()
   const { signal } = controller
+  const display = settings(world, signal)
   const picker = get('.picker')
   const opening = get('.opening'), playback = get('.film'), ending = get('.ending')
   let film = 0
@@ -76,7 +78,7 @@ export function controls(world: Stage) {
     nav.append(button)
     return button
   })
-  const share = get('#share'), url = get<HTMLInputElement>('input')
+  const share = get('#share'), url = get<HTMLInputElement>('.ending input')
   function select(index: number, start = 0) {
     film = (index + films.length) % films.length
     const story = films[film]
@@ -157,7 +159,7 @@ export function controls(world: Stage) {
   }
   click('#launch', () => cast(innerWidth * (0.25 + Math.random() * 0.5), innerHeight * 0.75))
   window.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return
+    if (display.dialog.open || e.ctrlKey || e.metaKey || e.altKey) return
     if (e.code === 'KeyH') document.body.classList.toggle('immersive')
     else if (e.key === 'Escape' || e.key === 'Tab') {
       document.body.classList.remove('immersive')
@@ -177,7 +179,7 @@ export function controls(world: Stage) {
     e.preventDefault()
   }, { signal })
   window.addEventListener('wheel', (e) => {
-    if (e.ctrlKey || e.metaKey) return
+    if (display.dialog.open || e.ctrlKey || e.metaKey) return
     e.preventDefault()
     const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
     const pixels = delta * (e.deltaMode === 1 ? 28 : e.deltaMode === 2 ? innerHeight : 1)
@@ -208,7 +210,7 @@ export function controls(world: Stage) {
   canvas.addEventListener('pointerleave', () => pointer.set(0, 0), { signal })
 
   function update(dt: number, time: number) {
-    const p = player.tick(dt, !!drag)
+    const p = display.dialog.open ? player.position : player.tick(dt, !!drag)
     const ease = 1 - Math.exp(-dt * 2.8)
     world.pointer.lerp(pointer, ease)
     const { night, dusk } = world.u
@@ -243,15 +245,16 @@ export function controls(world: Stage) {
       if (player.playing && !reduced()) caption.animate({ opacity: [0, 1] }, 180)
     }
     nav.style.setProperty('--progress', String(Math.max(0, (p - 1) / chapters.length)))
-    if (enabled) audio?.update(time, p, dt, player.playing, player.jumping)
+    if (enabled) audio?.update(time, p, dt, player.playing && !display.dialog.open, player.jumping)
     return p
   }
   function dispose() {
     clearTimeout(copied)
+    display.dialog.close()
     controller.abort()
     picker.replaceChildren()
     nav.replaceChildren()
     void audio?.dispose()
   }
-  return { update, reduced, dispose, get film() { return film } }
+  return { update, reduced, dispose, settings: display, get film() { return film } }
 }

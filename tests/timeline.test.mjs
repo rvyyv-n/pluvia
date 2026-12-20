@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { frame, chapters, wrap, transport, end, sceneAt } from '../src/films/timeline.ts'
-import { quality } from '../src/scene/quality.ts'
+import { frame, chapters, wrap, transport, end, sceneAt, nightCycle, lockerEntrance } from '../src/films/timeline.ts'
+import { quality, pixelRatio } from '../src/scene/quality.ts'
 
 test('each chapter holds on both sides of its centre, including the seam', () => {
   for (let i = 0; i < chapters.length; i++) {
@@ -108,4 +108,30 @@ test('an early pause keeps the first caption and the controls until the cover is
   for (let i = 0; i < 120; i++) player.tick(1 / 60)
   assert.equal(sceneAt(player.position, player.playing, false), 'opening')
   assert.equal(sceneAt(end, false, false), 'ending')
+})
+
+test('Night Shift completes the whole glass cycle before the locker rises in either direction', () => {
+  const seen = new Set()
+  for (let i = 0; i <= 600; i++) {
+    const p = i / 100
+    const { active, blend } = frame(nightCycle(p))
+    if (blend === 0 || blend === 1) seen.add(active)
+    if (p >= lockerEntrance) assert.deepEqual([active, blend], [0, 0])
+    if (i) assert.ok(nightCycle(p) >= nightCycle(p - 0.01))
+  }
+  assert.deepEqual([...seen], [0, 1, 2, 3, 4])
+  assert.ok(lockerEntrance < 5)
+  assert.equal(nightCycle(5), 5)
+  assert.ok(nightCycle(4.6) > 4 && nightCycle(4.6) < 5)
+})
+
+test('High keeps fine detail under load while adaptive presets respect their budgets', () => {
+  const pixels = 1280 * 720
+  assert.equal(pixelRatio('high', pixels, 1, 0.45), 1.5)
+  assert.equal(pixelRatio('auto', pixels, 1, 0.45), 0.45)
+  assert.ok(pixelRatio('eco', pixels, 2, 1) < 1)
+  for (const [mode, cap] of [['high', 4200000], ['auto', 2100000], ['eco', 960000]]) {
+    const large = 3840 * 2160
+    assert.ok(large * pixelRatio(mode, large, 3, 1) ** 2 <= cap + 1)
+  }
 })

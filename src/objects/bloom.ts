@@ -59,9 +59,9 @@ export function bloom(world: Stage) {
     for (const mesh of clusters) mesh.instanceMatrix.needsUpdate = true
     center.scale.setScalar(1 - fall)
     last.uniforms.bend.value = smooth(0.45, 0.86, fold)
-    hero.position.set(0, 0.19 + 0.33 * fold, 0)
+    hero.position.set(0, 0.12 + 0.15 * sin(fold * Math.PI), 0)
     hero.rotation.set(0.6 * fold, (1 - fold) * 3.1, 0.13 * fold)
-    hero.scale.setScalar(smooth(0, 0.39, fold) * 1.42 * (1 - smooth(0.62, 0.87, fold)))
+    hero.scale.setScalar(smooth(0, 0.39, fold) * 0.64 * (1 - smooth(0.62, 0.87, fold)))
     field.sync()
   }
   return { ...field, pose }

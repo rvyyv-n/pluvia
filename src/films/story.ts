@@ -5,7 +5,7 @@ import { chrysalis } from '../objects/chrysalis'
 import { glasswing } from '../objects/glasswing'
 import { bloom } from '../objects/bloom'
 import { random } from '../scene/grove'
-import { frame, smooth } from './timeline'
+import { frame, lockerEntrance, nightCycle, smooth } from './timeline'
 import { sculpture, Surface, V, sin, cos, tau, color, type Sculpture } from '../scene/model'
 import { petal } from '../objects/flowers'
 import type { Stage } from '../scene/stage'
@@ -99,9 +99,7 @@ export function story(world: Stage) {
   return (playhead: number, t: number, reduced: boolean, film: number) => {
     for (let i = 0; i < sets.length; i++) sets[i](film === i ? playhead : 0)
     // Only the child's drawings come to life in the original glass cycle.
-    const position = film === 0
-      ? Math.min(5, Math.max(0, playhead - 1) + 0.63 * smooth(4.24, 5.3, playhead))
-      : 0
+    const position = film === 0 ? nightCycle(playhead) : 0
     const { from, to, blend: f } = frame(position)
     // The pod stays intact until the folded wings have broken through.
     const outgoing =
@@ -120,14 +118,15 @@ export function story(world: Stage) {
       m.body.visible = m.shell.visible = loss < 1
     }
     const loss = vessel.uniforms.loss
-    if (film === 0) loss.value = Math.max(loss.value, interval(playhead, 4.79, 5, 5.38, 5.52))
+    if (film === 0) loss.value = Math.max(loss.value, interval(playhead, 4.68, lockerEntrance, 5.38, 5.52))
     if (film === 2) {
       loss.value = Math.max(
         interval(playhead, 1.06, 1.32, 2.42, 2.71),
         interval(playhead, 3, 3.16, 3.44, 3.62),
       )
     }
-    world.u.shade.value = 1 - vessel.uniforms.loss.value
+    vessel.body.visible = vessel.shell.visible = loss.value < 1
+    world.u.shade.value = 1 - loss.value
     const crease = film === 2
       ? interval(playhead, 3.16, 3.44, 3.7, 4.1) + 0.45 * interval(playhead, 4.84, 5.01, 5.04, 5.22)
       : 0
@@ -165,7 +164,7 @@ export function story(world: Stage) {
     if (from === 3) world.framing.z += 0.91 * sin(Math.PI * f)
     if (film === 0) {
       world.framing.lerp(doorway, 1 - smooth(1.08, 1.7, playhead))
-      world.framing.lerp(retirement, smooth(4.73, 5.12, playhead))
+      world.framing.lerp(retirement, smooth(4.62, 5, playhead))
     } else if (film === 1) {
       world.framing.set(1.41 + 0.35 * sin(playhead * 3), 0.7, 1.7)
     } else {

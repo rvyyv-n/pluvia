@@ -24,7 +24,7 @@ export function interval(p: number, enter: number, hold: number, leave: number, 
 
 export function workshop(world: Stage) {
   const materials = new Map<number, T.ShaderMaterial>()
-  const sphere = new T.SphereGeometry(1, 24, 16)
+  const sphere = new T.SphereGeometry(1, 32, 20)
   const blocks = new Map<string, T.BufferGeometry>()
   function part(
     parent: T.Object3D,
@@ -71,7 +71,7 @@ export function workshop(world: Stage) {
     const key = [w, h, d, radius].join('/')
     let shape = blocks.get(key)
     if (!shape) {
-      shape = radius ? new RoundedBoxGeometry(w, h, d, 2, radius) : new T.BoxGeometry(w, h, d)
+      shape = radius ? new RoundedBoxGeometry(w, h, d, radius >= 0.04 ? 4 : 2, radius) : new T.BoxGeometry(w, h, d)
       blocks.set(key, shape)
     }
     return part(parent, shape, hex, x, y, z)

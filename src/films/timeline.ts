@@ -12,6 +12,13 @@ export function frame(position: number) {
   return { from, to, blend, active: blend < 0.5 ? from : to }
 }
 
+// Finish the petal transfer before the locker breaks the waterline.
+export const lockerEntrance = 4.8
+export function nightCycle(p: number) {
+  const lastTurn = (6 - lockerEntrance) * smooth(4.06, lockerEntrance, p)
+  return Math.min(5, Math.max(0, p - 1) + lastTurn)
+}
+
 // The prologue and epilogue frame one turn of the reversible sculpture loop.
 export const end = chapters.length + 1
 

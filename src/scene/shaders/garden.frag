@@ -42,12 +42,17 @@ void main(){
     if(bubbles<.018)notebook=vec3(.19,.45,.6);
 
     float staff=fract(y*1.85)-.5;
-    float bar=(1.-smoothstep(.04,.1,abs(fract(staff*10.+.5)-.5)))*step(abs(staff),.24);
+    // Average the ink when a staff line is thinner than a pixel.
+    float footprint=max(.03,5.*fwidth(y*1.85));
+    float bar=1.-smoothstep(.07-footprint,.07+footprint,abs(fract(staff*10.+.5)-.5));
+    bar=mix(bar,.14,smoothstep(.12,.5,footprint))*step(abs(staff),.24);
     float noteX=local.x*4.6+1.3;
     float pitch=floor(3.*sin(floor(noteX)*2.2)+.5)*.05;
     vec2 delta=vec2(fract(noteX)-.5,staff-pitch);
     float note=1.-smoothstep(.16,.22,length(vec2(delta.x,delta.y*3.3+delta.x*.34)));
-    if(abs(delta.x-.149)<.026 && delta.y>0. && delta.y<.26)note=1.;
+    float stem=max(.006,.5*fwidth(noteX));
+    if(delta.y>0. && delta.y<.26)
+      note=max(note,(1.-smoothstep(.026-stem,.026+stem,abs(delta.x-.149)))*min(1.,.052/stem));
     vec3 sheet=paper*(1.-.44*bar)*(1.-.79*note);
     vec3 kraft=paper*vec3(.84,.62,.42);
     float flower=length(ink)-.21-.055*cos(6.*atan(ink.y,ink.x));

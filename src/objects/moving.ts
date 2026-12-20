@@ -47,9 +47,13 @@ export function movingProps(world: Stage, { box, oval, label }: Workshop) {
       oval(bear, cream, 0.394 * side, 0.875, 0.083, 0.123, 0.124, 0.06)
       oval(bear, eye, 0.196 * side, 0.67, 0.37, 0.045, 0.055, 0.034)
       oval(bear, 0xfff2db, 0.196 * side - 0.01, 0.69, 0.397, 0.012, 0.012, 0.008)
+      oval(bear, eye, 0.034 * side, 0.442, 0.45, 0.044, 0.01, 0.009).rotation.z = side * 0.34
+      oval(bear, fur, 0.27 * side, -0.34, 0.24, 0.198, 0.206, 0.28).rotation.x = 0.26
+      oval(bear, cream, 0.27 * side, -0.33, 0.486, 0.132, 0.138, 0.052).rotation.x = -0.15
       oval(bear, fur, 0.45 * side, 0.065, 0.1, 0.15, 0.38, 0.2).rotation.z = side * 0.79
     }
     box(bear, blue ? 0x17619d : 0xad3931, 0, 0.19, 0.15, 0.62, 0.104, 0.39, 0.05)
+    oval(bear, blue ? 0x207bb7 : 0xb42d26, 0.1, 0.19, 0.359, 0.115, 0.091, 0.084)
     box(bear, blue ? 0x2e9ed6 : 0xc44332, 0.13, 0.04, 0.36, 0.13, blue ? 0.63 : 0.38, 0.09).rotation.z = 0.28
     bear.rotation.z = blue ? 0.18 : -0.13
     return bear

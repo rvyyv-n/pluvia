@@ -97,6 +97,74 @@ header button { pointer-events: auto }
 #sound path:nth-child(3n) { animation-delay: -.27s }
 @keyframes wave { to { transform: scaleY(.24) } }
 
+#settings { margin-inline: -10px }
+#preferences {
+  --top: max(calc(var(--y) + 52px), calc(env(safe-area-inset-top) + 52px));
+  position: fixed;
+  inset: var(--top) max(var(--x), env(safe-area-inset-right)) auto auto;
+  margin: 0;
+  width: min(306px, 90vw);
+  max-height: calc(100dvh - var(--top) - max(12px, env(safe-area-inset-bottom)));
+  overscroll-behavior: contain;
+  padding: 0;
+  color: var(--paper);
+  border: 1px solid #fff3d636;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #223738ed, #0b1d24f7);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 14px 50px #0005;
+}
+#preferences::backdrop { background: #020f1426 }
+#preferences form { padding: 10px 20px 14px }
+#preferences div, #preferences label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#preferences h2 { margin: 0; font: 400 29px/1 'EB Garamond', serif }
+#preferences button { margin-right: -10px }
+#preferences button:focus-visible { outline-offset: -4px; border-radius: 50% }
+#preferences fieldset { border: 0; padding: 0; margin: 12px 0 15px; min-width: 0 }
+#preferences legend { padding: 0 0 8px }
+#preferences fieldset div { background: #00121899; border-radius: 12px; padding: 3px }
+#preferences label { cursor: pointer; min-height: 44px }
+#preferences fieldset label { position: relative; flex: 1; justify-content: center; border-radius: 9px }
+#preferences [type=radio] { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer }
+#preferences label:has(:focus-visible) { outline: 2px solid var(--paper); outline-offset: 2px }
+#preferences label:has([type=radio]:checked) { color: #142627; background: #ffd598; text-shadow: none }
+#quality-note { font-size: 13px; color: #d0d8cf; margin-top: 8px }
+#preferences form > label { border-top: 1px solid #fff3d621 }
+#preferences [role=switch] {
+  appearance: none;
+  margin: 0;
+  padding: 3px;
+  width: 38px;
+  border-radius: 20px;
+  background: #657274;
+  cursor: pointer;
+  outline: none;
+}
+#preferences [role=switch]::before {
+  display: block;
+  content: '';
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  background: var(--paper);
+  transition: transform .18s;
+}
+#preferences [role=switch]:checked { background: #ffd598 }
+#preferences [role=switch]:checked::before { transform: translateX(16px); background: #142627 }
+@media (max-width: 440px) {
+  #sound span { display: none }
+  #settings { margin-inline: -3px }
+  #preferences { right: 5vw }
+}
+@media (max-height: 410px) {
+  #preferences { --top: max(8px, env(safe-area-inset-top)) }
+  #preferences fieldset { margin: 3px 0 8px }
+}
+
 .opening, .picker, .film, .ending {
   position: absolute;
   opacity: 0;
