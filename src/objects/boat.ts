@@ -3,6 +3,7 @@ import { sculpture, V, color, type Point, Surface, sin, cos } from '../scene/mod
 import type { Stage } from '../scene/stage'
 import { random } from '../scene/grove'
 import { smooth } from '../films/timeline'
+import { clearScenery } from '../films/routes'
 
 // Each fold has its own normals and a thin unprinted edge.
 export function paper(steps: number) {
@@ -125,8 +126,7 @@ export function fleet(world: Stage) {
       }
       const angle = nearby * 2.4
       const radius = 0.59 * Math.sqrt(nearby) * f
-      const x = launch.x + radius * cos(angle)
-      const z = launch.z + radius * sin(angle)
+      const [x, z] = clearScenery(film, p, launch.x + radius * cos(angle), launch.z + radius * sin(angle))
       const hero = world.u.boatPose.value
       const distance = Math.hypot((x - hero.x) * 0.55, z - hero.z)
       const clear = smooth(0.82 * hero.w, 0.82 * hero.w + 0.52, distance)

@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">Pluvia</h1>
 <p align="center">
-  <a href="https://revamp.pluvia-art.pages.dev/"><strong>Play the revamp preview</strong></a> &nbsp;·&nbsp;
+  <a href="https://pluvia-art.pages.dev/"><strong>Experience Pluvia</strong></a> &nbsp;·&nbsp;
   <a href="#the-films">The films</a> &nbsp;·&nbsp;
   <a href="#controls">Controls</a> &nbsp;·&nbsp;
   <a href="#run-locally">Run locally</a> &nbsp;·&nbsp;
@@ -70,6 +70,7 @@ Each film uses one of the original atmospheres. **Drizzle** brings clear glass, 
 | Sail a boat | Tap the pool or select the boat button |
 | Hide or restore the interface | Corner icon or H, Escape to restore |
 | Hear the rain, music and sound effects | Select the waveform |
+| Adjust render quality, blur or film grain | Select the sliders button |
 | Share this film and your boats | Copy link at the ending |
 
 Sound starts off. A gesture takes over playback until you settle. Reduced motion skips the opening camera move, pointer parallax and tap effects, and slows the weather.

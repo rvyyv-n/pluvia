@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { route } from '../src/films/routes.ts'
+import { route, clearScenery, sceneryFootprints } from '../src/films/routes.ts'
 import { notes, keyDepth } from '../src/films/score.ts'
 import { films } from '../src/films/scripts.ts'
 
@@ -75,4 +75,23 @@ test('the clean bar, its answer and the lesson repeat the breath before high E',
   assert.deepEqual(phrases[1], phrases[2])
   assert.equal(phrases[0][4][1], 659.26)
   assert.ok(phrases[0][4][0] - phrases[0][3][0] > 900)
+})
+
+test('user-launched boats drift clear of rising props and return at the bookends', () => {
+  for (const [film, p, x, z] of [
+    [0, 0.9, -0.62, -0.35],
+    [0, 5.4, 0.1, -0.35],
+    [1, 2.5, 0, -1.65],
+    [2, 0.8, -0.45, -0.42],
+    [2, 2.2, 0, -2.15],
+  ]) {
+    assert.deepEqual(clearScenery(film, 0, x, z), [x, z])
+    assert.deepEqual(clearScenery(film, 6, x, z), [x, z])
+    const [cx, cz] = clearScenery(film, p, x, z)
+    for (const [fx, fz, rx, rz, presence] of sceneryFootprints(film, p)) {
+      if (presence < 0.99) continue
+      const d = Math.hypot((cx - fx) / (rx + 0.32), (cz - fz) / (rz + 0.32))
+      assert.ok(d >= 0.999, `film ${film} at ${p} overlapped prop (d=${d})`)
+    }
+  }
 })

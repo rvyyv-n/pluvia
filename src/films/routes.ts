@@ -1,3 +1,5 @@
+import { lockerEntrance, smooth } from './timeline.ts'
+
 // Position, x, y, z, size and heading. Heights are relative to the pool.
 type Mark = readonly [number, number, number, number, number, number]
 const start: Mark = [0, 0, 0, 0, 1, -0.38]
@@ -62,4 +64,46 @@ export function route(film: number, p: number, out: number[]) {
   const f = (p - a[0]) / (b[0] - a[0])
   const t = f * f * (3 - 2 * f)
   for (let j = 1; j <= 5; j++) out[j - 1] = a[j] + (b[j] - a[j]) * t
+}
+
+const span = (p: number, a: number, b: number, c: number, d: number) =>
+  smooth(a, b, p) * (1 - smooth(c, d, p))
+
+type Footprint = readonly [cx: number, cz: number, rx: number, rz: number, presence: number]
+
+export function sceneryFootprints(film: number, p: number): Footprint[] {
+  if (film === 0) {
+    const open = smooth(5.42, 5.76, p)
+    return [
+      [-0.62, -0.35, 1.25, 1.05, span(p, 0.16, 0.62, 1.31, 1.61)],
+      [0.2 * open, -0.35, 1.65, 1.45, span(p, lockerEntrance, 5, 5.77, 5.99)],
+    ]
+  }
+  if (film === 1) {
+    return [[0, -1.65, 2.75, 1.45, span(p, 0.09, 0.39, 5.7, 5.97)]]
+  }
+  const first = span(p, 0.34, 0.63, 1.09, 1.39)
+  const unpack = span(p, 3.12, 3.37, 3.65, 3.99)
+  const steps = Math.min(1, span(p, 1.14, 1.42, 3.02, 3.2) + span(p, 4.11, 4.36, 5.02, 5.3))
+  return [
+    [-0.45 - 0.2 * unpack, -0.42, 2.05, 1.75, Math.min(1, first + unpack)],
+    [0, -2.15, 2.55, 1.65, steps],
+  ]
+}
+
+// Drift user-launched boats gently clear of rising props without altering saved links.
+export function clearScenery(film: number, p: number, x: number, z: number, pad = 0.32): [number, number] {
+  for (const [cx, cz, rx, rz, presence] of sceneryFootprints(film, p)) {
+    if (presence <= 0) continue
+    const ax = rx + pad, az = rz + pad
+    const dx = (x - cx) / ax, dz = (z - cz) / az
+    const d = Math.hypot(dx, dz)
+    if (d < 1) {
+      const ux = d > 0.001 ? dx / d : 0
+      const uz = d > 0.001 ? dz / d : 1
+      x += (cx + ux * ax - x) * presence
+      z += (cz + uz * az - z) * presence
+    }
+  }
+  return [x, z]
 }
