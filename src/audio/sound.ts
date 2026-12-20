@@ -1,4 +1,4 @@
-import { notes, metronome } from '../films/score'
+import { notes, metronome, plucks } from '../films/score'
 import { audibleTravel, crossed, effects, type Effect } from './cues'
 
 // Mode 0: The Duet, Mode 1: Night Shift, Mode 2: Moving Day
@@ -82,11 +82,80 @@ export function soundtrack() {
       if (idx < irLen) out[idx] += amp
     }
   }
-  const space = ctx.createConvolver()
-  space.buffer = ir
-  const spaceGain = ctx.createGain()
-  spaceGain.gain.value = 0.24
-  space.connect(spaceGain).connect(master)
+  // The release gain is downstream of the room. Old tails can never come back on unmute.
+  let voices: GainNode | undefined
+  let room: ConvolverNode | undefined
+  let chord: OscillatorNode[] = []
+  function track() {
+    if (!voices) {
+      voices = ctx.createGain()
+      voices.connect(master)
+    }
+    return voices
+  }
+
+  function resonate(source: AudioNode) {
+    if (!room) {
+      room = ctx.createConvolver()
+      room.buffer = ir
+      const wet = ctx.createGain()
+      wet.gain.value = 0.24
+      room.connect(wet).connect(track())
+      if (film === 1) {
+        // Colour only the reflected piano sound, without striking a second note.
+        const wood = ctx.createBiquadFilter()
+        wood.type = 'bandpass'
+        wood.frequency.value = 440
+        wood.Q.value = 1.4
+        const resonance = ctx.createGain()
+        resonance.gain.value = 0.32
+        room.connect(wood).connect(resonance).connect(track())
+      }
+    }
+    source.connect(room)
+  }
+
+  function release(seconds = 0.012) {
+    const now = ctx.currentTime
+    voices?.gain.setTargetAtTime(0, now, seconds)
+    for (const osc of chord) osc.stop(now + seconds * 8)
+    chord = []
+    room = undefined
+    voices = undefined
+  }
+
+  function sustain(now: number) {
+    const swell = ctx.createGain()
+    swell.gain.value = 0
+    swell.gain.setTargetAtTime(0.008, now, 1.4)
+    swell.connect(track())
+    for (const frequency of [146.83, 220, 277.18]) {
+      const osc = ctx.createOscillator()
+      osc.frequency.value = frequency
+      osc.connect(swell)
+      osc.start(now)
+      chord.push(osc)
+    }
+  }
+
+  function pluck(frequency: number, now: number) {
+    const pan = ctx.createStereoPanner()
+    pan.pan.value = frequency > 400 ? 0.28 : -0.28
+    pan.connect(track())
+    resonate(pan)
+    for (const harmonic of [1, 2, 3]) {
+      const osc = ctx.createOscillator()
+      const env = ctx.createGain()
+      osc.frequency.value = frequency * harmonic
+      env.gain.setValueAtTime(0, now)
+      env.gain.linearRampToValueAtTime(0.046 / (harmonic ** 2), now + 0.007)
+      const end = now + 1.9 / harmonic
+      env.gain.exponentialRampToValueAtTime(0.00001, end)
+      osc.connect(env).connect(pan)
+      osc.start(now)
+      osc.stop(end)
+    }
+  }
 
   function bed(type: BiquadFilterType, freq: number, q: number) {
     const source = ctx.createBufferSource()
@@ -107,7 +176,7 @@ export function soundtrack() {
   const wash = bed('lowpass', 680, 0.45)
   const rumble = bed('lowpass', 115, 1.35)
 
-  function drop(at: number, amp: number, panVal: number) {
+  function drop(at: number, amp: number, panVal: number, output = track()) {
     const t0 = Math.max(ctx.currentTime, at)
     const osc = ctx.createOscillator()
     const env = ctx.createGain()
@@ -119,12 +188,15 @@ export function soundtrack() {
     env.gain.setValueAtTime(0.00001, t0)
     env.gain.linearRampToValueAtTime(amp, t0 + 0.004)
     env.gain.exponentialRampToValueAtTime(0.00001, t0 + 0.088)
-    osc.connect(env).connect(pan).connect(master)
+    osc.connect(env).connect(pan).connect(output)
     osc.start(t0)
     osc.stop(t0 + 0.095)
   }
 
-  function tap(at: number, amp: number, panVal: number, hz: number, duration = 0.028, sweep = 1) {
+  function tap(
+    at: number, amp: number, panVal: number, hz: number,
+    duration = 0.028, sweep = 1, output = track(),
+  ) {
     const t0 = Math.max(ctx.currentTime, at)
     const src = ctx.createBufferSource()
     src.buffer = noise
@@ -139,7 +211,7 @@ export function soundtrack() {
     env.gain.setValueAtTime(0.00001, t0)
     env.gain.linearRampToValueAtTime(amp, t0 + 0.0025)
     env.gain.exponentialRampToValueAtTime(0.00001, t0 + duration)
-    src.connect(filter).connect(env).connect(pan).connect(master)
+    src.connect(filter).connect(env).connect(pan).connect(output)
     src.start(t0, Math.random() * 5, duration + 0.005)
   }
 
@@ -155,8 +227,8 @@ export function soundtrack() {
 
     const pan = ctx.createStereoPanner()
     pan.pan.value = Math.max(-0.85, Math.min(0.85, panVal))
-    filter.connect(pan).connect(master)
-    filter.connect(space)
+    filter.connect(pan).connect(track())
+    resonate(filter)
 
     // Register balance: slightly warmer bass presence, gentler upper treble.
     const balance = freq < 210 ? 1.15 : freq > 560 ? 0.84 : 1
@@ -192,7 +264,10 @@ export function soundtrack() {
     }
   }
 
+  let film = 0
   let mode = 0
+  let running = false
+  let direction = 0
   let playing = false
   let disposed = false
   let bedsSet = false
@@ -214,14 +289,19 @@ export function soundtrack() {
     rumble.gain.setTargetAtTime(cfg.rumble, now, 0.65)
   }
 
-  function weather(m: number) {
+  function reset() {
+    release()
+    previous = -1
+    direction = 0
+    running = false
+  }
+
+  function select(index: number, mood: number) {
     if (disposed) return
-    const nextMode = m === 1 ? 1 : m === 2 ? 2 : 0
-    if (nextMode !== mode) {
-      previous = -1
-      nextGust = -1
-    }
-    mode = nextMode
+    reset()
+    film = index
+    mode = mood
+    nextGust = -1
     applyWeather(mode)
   }
 
@@ -260,11 +340,26 @@ export function soundtrack() {
     }
   }
 
-  function update(t: number, position: number, dt: number) {
+  function update(t: number, position: number, dt: number, autoplay: boolean, jumping: boolean) {
     if (disposed || !playing || ctx.state !== 'running') return
     const now = ctx.currentTime
-    if (audibleTravel(previous, position, dt)) {
-      if (mode === 0) {
+    const travel = !jumping && audibleTravel(previous, position, dt)
+    const sign = Math.sign(position - previous)
+    const jump = previous >= 0 && sign !== 0 && !travel
+    if (jump || (running && !autoplay) || (travel && direction !== 0 && sign !== direction)) {
+      release()
+    }
+    running = autoplay
+    if (sign) direction = sign
+    if (film === 0 && autoplay && travel && sign > 0 && !chord.length) sustain(now)
+    if (travel) {
+      if (film === 2) {
+        for (const [at, frequency] of plucks) {
+          if (crossed(previous, position, at)) pluck(frequency, now)
+        }
+      }
+      if (film === 1) {
+        if (position >= 4.32 && position < 4.88 && voices) release(0.075)
         for (const note of notes) {
           if (crossed(previous, position, note.at))
             piano(
@@ -277,14 +372,14 @@ export function soundtrack() {
             )
         }
         const tick = Math.round(metronome(position))
-        if (position > 0.36 && position < 5.48 && tick !== Math.round(metronome(previous)))
+        if (position > 0.36 && position < 3.3 && tick !== Math.round(metronome(previous)))
           tap(now, 0.092, -0.13, tick % 2 ? 1210 : 1730, 0.053)
       }
       for (const [at, kind, pan] of effects[mode]) {
         if (crossed(previous, position, at)) effect(kind, pan, now)
       }
     }
-    previous = position
+    previous = jumping ? -1 : position
 
     // Subtle grounded rain patter (pool drops + muted wet-surface taps).
     if (now >= nextPatter) {
@@ -293,11 +388,11 @@ export function soundtrack() {
       const panVal = (Math.random() * 2 - 1) * 0.82
       if (Math.random() < cfg.dropMix) {
         const amp = (mode === 1 ? 0.0055 : mode === 2 ? 0.003 : 0.004) + Math.random() * 0.0055
-        drop(now + 0.015, amp, panVal)
+        drop(now + 0.015, amp, panVal, master)
       } else {
         const amp = (mode === 1 ? 0.014 : mode === 2 ? 0.007 : 0.009) + Math.random() * 0.009
         const hz = (mode === 2 ? 1050 : 1250) + Math.random() * (mode === 1 ? 1550 : 1100)
-        tap(now + 0.015, amp, panVal, hz)
+        tap(now + 0.015, amp, panVal, hz, 0.028, 1, master)
       }
     }
 
@@ -326,8 +421,8 @@ export function soundtrack() {
       nextPatter = now + 0.25
       master.gain.setTargetAtTime(0.68, now, 0.18)
     } else {
-      previous = -1
-      master.gain.setTargetAtTime(0, now, 0.12)
+      reset()
+      master.gain.setTargetAtTime(0, now, 0.018)
     }
   }
 
@@ -345,5 +440,5 @@ export function soundtrack() {
     return ctx.state === 'closed' ? Promise.resolve() : ctx.close()
   }
 
-  return { play, weather, update, splash, dispose }
+  return { play, select, reset, update, splash, dispose }
 }

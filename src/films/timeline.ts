@@ -22,14 +22,17 @@ export function transport(start = 0, secondsPerUnit = 9) {
   let velocity = 0
   let playing = false
   let hold = 0
+  let jumping = false
 
   function play(on: boolean, restart = false) {
     playing = on
+    jumping = false
     hold = velocity = 0
     target = position
     if (on && (restart || position === end)) target = position = 0
   }
-  function seek(to: number) {
+  function seek(to: number, jump = true) {
+    jumping = jump
     target = clamp(to)
     if ((target - position) * velocity <= 0) velocity = 0
     hold = 1.4
@@ -38,7 +41,7 @@ export function transport(start = 0, secondsPerUnit = 9) {
     if (!delta) return
     if ((target - position) * delta < 0 || velocity * delta < 0) seek(position)
     const lead = Math.max(-0.85, Math.min(0.85, target - position + delta))
-    seek(position + lead)
+    seek(position + lead, false)
   }
   function tick(dt: number, dragging = false) {
     if (!dragging && Math.abs(target - position) < 0.02) hold = Math.max(0, hold - dt)
@@ -53,6 +56,7 @@ export function transport(start = 0, secondsPerUnit = 9) {
     velocity = (velocity - rate * impulse) * decay
     if (Math.abs(target - position) < 0.0001 && Math.abs(velocity) < 0.002) {
       position = target
+      jumping = false
       velocity = 0
       if (target === end) playing = false
     }
@@ -61,6 +65,7 @@ export function transport(start = 0, secondsPerUnit = 9) {
   return {
     play, seek, scrub, tick,
     get position() { return position },
+    get jumping() { return jumping },
     get playing() { return playing },
     step(dir: number, stops: readonly number[], cue?: (p: number) => number) {
       const origin = playing ? position : target

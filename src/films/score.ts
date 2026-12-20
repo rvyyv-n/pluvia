@@ -61,3 +61,10 @@ export function metronome(p: number) {
 export function pendulumAngle(p: number) {
   return 0.39 * Math.sin(metronome(p) * Math.PI)
 }
+
+// The child repeats the first boat's three notes and adds a fourth.
+export const plucks = [
+  [2.53, D4], [2.63, A4], [2.78, Fs4],
+  [4.43, D4], [4.53, A4], [4.68, Fs4],
+  [5.36, D4], [5.46, A4], [5.61, Fs4], [5.8, D5],
+] as const

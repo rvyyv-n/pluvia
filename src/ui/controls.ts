@@ -39,11 +39,15 @@ export function controls(world: Stage) {
     player.play(!player.playing)
   }
   function home() {
+    audio?.reset()
     player = transport(0, films[film].secondsPerUnit)
     main.dataset.scene = 'opening'
   }
   click('#begin', () => player.play(true))
-  click('#replay', () => player.play(true, true))
+  click('#replay', () => {
+    audio?.reset()
+    player.play(true, true)
+  })
   click('.brand', home)
   click('#play', toggle)
   click('#hide', () => document.body.classList.add('immersive'))
@@ -76,7 +80,7 @@ export function controls(world: Stage) {
     mood = story.mood
     beat = -1
     url.hidden = true
-    audio?.weather(mood)
+    audio?.select(film, mood)
   }
   function change(direction: number) {
     select(film + direction)
@@ -99,7 +103,7 @@ export function controls(world: Stage) {
   click('#sound', () => {
     audio ??= soundtrack()
     enabled = !enabled
-    audio.weather(mood)
+    if (enabled) audio.select(film, mood)
     audio.play(enabled)
     sound.setAttribute('aria-pressed', String(enabled))
     get('#sound span').textContent = enabled ? 'Sound on' : 'Sound off'
@@ -175,7 +179,7 @@ export function controls(world: Stage) {
       drag.axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x'
     if (drag.axis) {
       const delta = drag.axis === 'y' ? dy / (innerHeight * 0.49) : dx / (innerWidth * 0.56)
-      player.seek(drag.start + delta)
+      player.seek(drag.start + delta, false)
     }
   }, { signal })
   canvas.addEventListener('pointerup', (e) => {
@@ -209,10 +213,10 @@ export function controls(world: Stage) {
     if (beat !== line) {
       beat = line
       caption.textContent = films[film].lines[beat]?.[1] ?? ''
-      if (player.playing && !reduced()) caption.animate({ opacity: [0, 1] }, 410)
+      if (player.playing && !reduced()) caption.animate({ opacity: [0, 1] }, 180)
     }
     nav.style.setProperty('--progress', String(Math.max(0, (p - 1) / chapters.length)))
-    if (enabled) audio?.update(time, p, dt)
+    if (enabled) audio?.update(time, p, dt, player.playing, player.jumping)
     return p
   }
   function dispose() {
