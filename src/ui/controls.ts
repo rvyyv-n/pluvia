@@ -2,7 +2,7 @@ import logo from '../../assets/pluvia.svg?raw'
 import { chapters, end, sceneAt, transport } from '../films/timeline'
 import { readFilm, filmHash } from './links'
 import { films, lineAt, readingStops } from '../films/scripts'
-import { sailboat, type SailPose } from '../films/sail'
+import { onCoverBoat, sailboat, type SailPose } from '../films/sail'
 import { settings } from './settings'
 import { soundtrack } from '../audio/sound'
 import type { Stage } from '../scene/stage'
@@ -23,10 +23,11 @@ export function controls(world: Stage) {
   const controller = new AbortController()
   const { signal } = controller
   const display = settings(world, signal)
-  const picker = get('.picker')
+  const picker = get('.picker'), sailPicker = get('.sail-picker')
   const opening = get('.opening'), playback = get('.film'), ending = get('.ending'), sailUi = get('.sail')
-  const sailNote = get('#sail-note')
+  const sailNote = get('#sail-note'), backButton = get('#back')
   let film = 0
+  let sailOrigin: 'opening' | 'ending' = 'ending'
   const sailor = sailboat()
   const held = new Set<string>()
   let sailDrag = false
@@ -43,6 +44,15 @@ export function controls(world: Stage) {
     picker.append(button)
     return button
   })
+  const sailDestinations = films.map((story, i) => {
+    const button = document.createElement('button')
+    button.textContent = story.title
+    button.addEventListener('click', () => {
+      if (i !== film) switchCourtyard(i)
+    }, { signal })
+    sailPicker.append(button)
+    return button
+  })
   const media = matchMedia('(prefers-reduced-motion: reduce)')
   let reduceMotion = media.matches
   const reduced = () => reduceMotion
@@ -54,7 +64,7 @@ export function controls(world: Stage) {
   const pointer = world.pointer.clone()
   let audio: ReturnType<typeof soundtrack> | undefined
   let enabled = false, active = -1, beat = -1, mood = 1
-  let drag: { x: number; y: number; axis?: 'x' | 'y'; start: number } | undefined
+  let drag: { x: number; y: number; axis?: 'x' | 'y'; start: number; onBoat?: boolean } | undefined
   function click(selector: string, action: () => void) {
     get(selector).addEventListener('click', action, { signal })
   }
@@ -68,13 +78,17 @@ export function controls(world: Stage) {
     sailDrag = false
     world.clearWake()
   }
-  function enterSail() {
+  function enterSail(fromCover = false) {
     url.hidden = true
     held.clear()
     sailDrag = false
+    canvas.dataset.boat = ''
     world.clearWake()
     audio?.reset()
-    sailor.enter(film)
+    sailOrigin = fromCover ? 'opening' : 'ending'
+    backButton.textContent = fromCover ? 'Back to cover' : 'Back to ending'
+    sailUi.dataset.moved = 'false'
+    sailor.enter(film, fromCover)
     sailNote.textContent = ''
   }
   function home() {
@@ -83,12 +97,18 @@ export function controls(world: Stage) {
     player = transport(0, films[film].secondsPerUnit)
   }
   click('#begin', () => player.play(true))
+  click('#sail-cover', () => enterSail(true))
   click('#replay', () => {
     exitSail(true)
     audio?.reset()
     player.play(true, true)
   })
-  click('#sail', enterSail)
+  click('#watch', () => {
+    exitSail(true)
+    audio?.reset()
+    player.play(true, true)
+  })
+  click('#sail', () => enterSail(false))
   click('#back', () => exitSail())
   click('.brand', home)
   click('#play', toggle)
@@ -105,19 +125,21 @@ export function controls(world: Stage) {
     return button
   })
   const share = get('#share'), url = get<HTMLInputElement>('.ending input')
-  function select(index: number, start = 0) {
-    exitSail(true)
+  function applyFilm(index: number, start: number) {
     film = (index + films.length) % films.length
     const story = films[film]
     player = transport(start, story.secondsPerUnit)
     beats = readingStops(story)
     title.textContent = story.title
-    stops.forEach((stop,i) => {
+    stops.forEach((stop, i) => {
       stop.title = descriptions[film][i]
       stop.setAttribute('aria-label', stop.title)
     })
     active = -1
     destinations.forEach((button, i) => {
+      button.ariaPressed = String(i === film)
+    })
+    sailDestinations.forEach((button, i) => {
       button.ariaPressed = String(i === film)
     })
     const next = films[(film + 1) % films.length].title
@@ -131,6 +153,18 @@ export function controls(world: Stage) {
     void world.preload(film)
     audio?.select(film, mood)
   }
+  function select(index: number, start = 0) {
+    exitSail(true)
+    applyFilm(index, start)
+  }
+  function switchCourtyard(index: number) {
+    applyFilm(index, sailOrigin === 'ending' ? end : 0)
+    world.clearWake()
+    sailUi.dataset.moved = 'false'
+    sailor.enter(film, false)
+    sailNote.textContent = ''
+    history.replaceState(null, '', location.pathname + location.search + filmHash(film, world.launches))
+  }
   function change(index: number) {
     select(index)
     history.replaceState(null, '', location.pathname + location.search + filmHash(film, world.launches))
@@ -142,7 +176,7 @@ export function controls(world: Stage) {
     select(saved?.film ?? 0, saved?.legacy ? end : 0)
     world.u.night.value = Number(mood === 1)
     world.u.dusk.value = Number(mood === 2)
-    get('#launch span').textContent = world.launches.length ? 'Launch another boat' : 'Tap the water to sail a boat'
+    get('#launch span').textContent = world.launches.length ? 'Add another boat' : 'Tap the water to add a boat'
   }
   openLink()
   window.addEventListener('hashchange', openLink, { signal })
@@ -186,7 +220,7 @@ export function controls(world: Stage) {
     if (!hit) return
     if (world.launches.length >= 16) world.launches.shift()
     world.launches.push({ x: hit.x, z: hit.z, born: world.u.time.value })
-    get('#launch span').textContent = 'Launch another boat'
+    get('#launch span').textContent = 'Add another boat'
     if (enabled) audio?.splash(x / innerWidth)
   }
   click('#launch', () => cast(innerWidth * (0.25 + Math.random() * 0.5), innerHeight * 0.75))
@@ -210,6 +244,9 @@ export function controls(world: Stage) {
       else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
         held.add(e.code)
       } else return
+    } else if (main.dataset.scene === 'opening' && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp'].includes(e.code)) {
+      enterSail(true)
+      held.add(e.code)
     } else if (main.dataset.scene === 'opening' && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
       change(film + (e.key === 'ArrowLeft' ? -1 : 1))
       if (picker.contains(document.activeElement)) destinations[film].focus()
@@ -243,7 +280,13 @@ export function controls(world: Stage) {
       if (hit) sailor.setTarget(hit.x, hit.z, true)
       return
     }
-    drag = { x: e.clientX, y: e.clientY, start: player.position }
+    const probe = main.dataset.scene === 'opening' ? world.ripple(e.clientX, e.clientY, true, false) : undefined
+    drag = {
+      x: e.clientX,
+      y: e.clientY,
+      start: player.position,
+      onBoat: !!(probe && onCoverBoat(probe.x, probe.z)),
+    }
   }, { signal })
   canvas.addEventListener('pointermove', (e) => {
     if (!e.isPrimary) return
@@ -254,8 +297,25 @@ export function controls(world: Stage) {
       if (hit) sailor.setTarget(hit.x, hit.z, true)
       return
     }
-    if (!drag) return
+    if (!drag) {
+      if (main.dataset.scene === 'opening' && e.pointerType === 'mouse') {
+        const probe = world.ripple(e.clientX, e.clientY, true, false)
+        canvas.dataset.boat = probe && onCoverBoat(probe.x, probe.z) ? 'hover' : ''
+      } else if (canvas.dataset.boat) {
+        canvas.dataset.boat = ''
+      }
+      return
+    }
     const dx = drag.x - e.clientX, dy = drag.y - e.clientY
+    if (drag.onBoat && Math.hypot(dx, dy) > 6) {
+      drag = undefined
+      enterSail(true)
+      sailDrag = true
+      const hit = world.ripple(e.clientX, e.clientY, reduced(), true)
+      if (hit) sailor.setTarget(hit.x, hit.z, true)
+      if (enabled) audio?.splash(e.clientX / innerWidth)
+      return
+    }
     if (!drag.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 6)
       drag.axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x'
     if (drag.axis) {
@@ -270,7 +330,16 @@ export function controls(world: Stage) {
       sailor.releaseTarget()
       return
     }
-    if (drag && !drag.axis) cast(e.clientX, e.clientY)
+    if (drag && !drag.axis) {
+      if (drag.onBoat) {
+        drag = undefined
+        world.ripple(e.clientX, e.clientY, reduced(), true)
+        enterSail(true)
+        if (enabled) audio?.splash(e.clientX / innerWidth)
+      } else {
+        cast(e.clientX, e.clientY)
+      }
+    }
   }, { signal })
   canvas.addEventListener('lostpointercapture', () => {
     drag = undefined
@@ -279,7 +348,10 @@ export function controls(world: Stage) {
       sailor.releaseTarget()
     }
   }, { signal })
-  canvas.addEventListener('pointerleave', () => pointer.set(0, 0), { signal })
+  canvas.addEventListener('pointerleave', () => {
+    pointer.set(0, 0)
+    canvas.dataset.boat = ''
+  }, { signal })
 
   function update(dt: number, time: number) {
     const paused = display.dialog.open
@@ -297,9 +369,12 @@ export function controls(world: Stage) {
       else audio?.chime(ev.frequencies)
     }
     lastPose = sailor.pose()
-    if (sailor.active && sailNote.textContent !== lastPose.courtyard.note) {
-      sailNote.textContent = lastPose.courtyard.note
-      if (!reduced()) sailNote.animate({ opacity: [0, 1] }, 220)
+    if (sailor.active) {
+      if (sailNote.textContent !== lastPose.courtyard.note) {
+        sailNote.textContent = lastPose.courtyard.note
+        if (!reduced()) sailNote.animate({ opacity: [0, 1] }, 220)
+      }
+      if (lastPose.moved && sailUi.dataset.moved !== 'true') sailUi.dataset.moved = 'true'
     }
     const ease = 1 - Math.exp(-dt * 2.8)
     world.pointer.lerp(pointer, ease)
@@ -311,6 +386,7 @@ export function controls(world: Stage) {
       const prevScene = main.dataset.scene
       const focused = document.activeElement
       main.dataset.scene = scene
+      if (scene !== 'opening') canvas.dataset.boat = ''
       opening.inert = picker.inert = scene !== 'opening'
       playback.inert = scene !== 'film'
       ending.inert = scene !== 'ending'
@@ -318,7 +394,9 @@ export function controls(world: Stage) {
       if (focused?.closest('[inert]')) {
         const target =
           scene === 'opening'
-            ? get('#begin')
+            ? prevScene === 'sail'
+              ? get('#sail-cover')
+              : get('#begin')
             : scene === 'film'
               ? play
               : scene === 'sail'
@@ -355,6 +433,7 @@ export function controls(world: Stage) {
     display.dialog.close()
     controller.abort()
     picker.replaceChildren()
+    sailPicker.replaceChildren()
     nav.replaceChildren()
     void audio?.dispose()
   }

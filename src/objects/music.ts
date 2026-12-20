@@ -68,7 +68,7 @@ export function musicProps(world: Stage, { box, oval, label }: Workshop) {
     return note
   })
   return (p: number, cruise?: SailPose, t = 0) => {
-    const s = cruise?.blend ?? 0
+    const s = cruise?.courtyardBlend ?? 0
     if (cruise && s > 0.001) {
       rise(board, s, 3)
       if (!board.visible) return

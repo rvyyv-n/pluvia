@@ -74,7 +74,11 @@
         <p id="intro"></p>
         <div class="actions">
           <button id="begin"><svg viewBox="0 0 20 20"><path d="M5 3.8Q5 2 7 3L17 9Q18.5 10 17 11L7 17Q5 18 5 16.2Z"/></svg>Play film</button>
-          <span class="desktop">Scroll to advance</span><span class="touch">Swipe up to advance</span>
+          <button id="sail-cover" aria-label="Sail this courtyard">
+            <svg viewBox="0 0 32 26" aria-hidden="true"><path d="M1 8l16 6 14-6-7 12H8L1 8Zm7 2L15 2l8 9M15 2l2 12"/></svg>
+            Sail
+          </button>
+          <span class="desktop">Scroll to advance · or click the boat</span><span class="touch">Swipe up · or tap the boat</span>
         </div>
       </div>
       <div class="picker" role="group" aria-label="Choose a film"></div>
@@ -106,14 +110,20 @@
       <section class="sail" inert aria-label="Free sailing">
         <p id="sail-note" aria-live="polite"></p>
         <div class="sail-bar">
-          <span class="desktop">Arrows or WASD, or click the pool to sail</span>
-          <span class="touch">Tap or drag the water to sail</span>
-          <button id="back">Back to ending</button>
+          <div class="sail-picker" role="group" aria-label="Switch courtyard"></div>
+          <div class="sail-actions">
+            <button id="watch">Watch film</button>
+            <button id="back">Back</button>
+          </div>
         </div>
+        <p class="sail-hint">
+          <span class="desktop">Arrows or WASD, or click and drag the pool to sail</span>
+          <span class="touch">Tap or drag the water to sail</span>
+        </p>
       </section>
-      <button id="launch" aria-label="Launch a paper boat">
+      <button id="launch" aria-label="Add a paper boat">
         <svg viewBox="0 0 32 26"><path d="M1 8l16 6 14-6-7 12H8L1 8Zm7 2L15 2l8 9M15 2l2 12M8 24q4-2 8 0t8 0"/></svg>
-        <span>Tap the water to sail a boat</span>
+        <span>Tap the water to add a boat</span>
       </button>
       <button id="show" aria-label="Show controls"><svg viewBox="0 0 24 24"><path d="M2 9h6V3m14 6h-6V3M2 15h6v6m14-6h-6v6"/></svg></button>
     </main>

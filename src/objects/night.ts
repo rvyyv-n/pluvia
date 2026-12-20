@@ -92,7 +92,7 @@ export function nightProps(world: Stage, { box, part, oval, label }: Workshop) {
   }
   const number = label(locker, '01', 0, 0.98, 0.34, 0.35)
   return (p: number, cruise?: SailPose) => {
-    const s = cruise?.blend ?? 0
+    const s = cruise?.courtyardBlend ?? 0
     if (cruise && s > 0.001) {
       rise(boots, s, 2)
       boots.position.x = -2.05

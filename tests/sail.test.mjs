@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DUET_KEY_FREQUENCIES, SAIL_BOUNDS, sailCameraZ, sailboat } from '../src/films/sail.ts'
+import { DUET_KEY_FREQUENCIES, onCoverBoat, SAIL_BOUNDS, sailCameraZ, sailboat } from '../src/films/sail.ts'
 
 function sailTo(boat, tx, tz, maxSteps = 320, reduced = false) {
   const events = []
@@ -154,4 +154,30 @@ test('Moving Day sailing ferries the small boat to the wet steps and folds a fre
 
   for (let i = 0; i < 120; i++) boat.step(1 / 60, { forward: 0, turn: 0, target: null }, false)
   assert.equal(boat.pose().courtyard.moving.twin.state, 'waiting')
+})
+
+test('cover boat hit-testing distinguishes the hull from open water and supports direct courtyard switching', () => {
+  assert.equal(onCoverBoat(0, 0), true)
+  assert.equal(onCoverBoat(1.5, 0.4), true)
+  assert.equal(onCoverBoat(-1.5, -0.4), true)
+  assert.equal(onCoverBoat(0, 2.2), false)
+  assert.equal(onCoverBoat(3, 0), false)
+
+  const boat = sailboat()
+  boat.enter(0, true)
+  const start = boat.pose()
+  assert.equal(start.heading, -0.38)
+  assert.equal(start.courtyardBlend, 0)
+  assert.equal(start.moved, false)
+  for (let i = 0; i < 45; i++) boat.step(1 / 60, { forward: 1, turn: 0, target: null }, false)
+  assert.equal(boat.pose().moved, true)
+  assert.ok(boat.pose().courtyardBlend > 0.8)
+
+  // Switching courtyards while sailing resets prop rise cleanly while keeping Sail active.
+  boat.enter(1, false)
+  const switched = boat.pose()
+  assert.equal(switched.active, true)
+  assert.equal(switched.film, 1)
+  assert.equal(switched.courtyardBlend, 0)
+  assert.equal(switched.moved, false)
 })

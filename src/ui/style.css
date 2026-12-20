@@ -29,6 +29,8 @@ canvas, main::after, #status {
   height: 100%;
 }
 canvas { z-index: -3; touch-action: none; cursor: crosshair }
+canvas[data-boat='hover'] { cursor: grab }
+main[data-scene='sail'] canvas { cursor: pointer }
 main::after {
   content: '';
   z-index: -2;
@@ -204,7 +206,7 @@ h1 {
   letter-spacing: -.02em;
   line-height: 1.38;
 }
-.actions { gap: 22px; justify-content: start }
+.actions { gap: 14px 18px; justify-content: start; flex-wrap: wrap }
 #begin, #another {
   background: var(--paper);
   color: #0c2526;
@@ -218,8 +220,23 @@ h1 {
 #begin { flex-shrink: 0; white-space: nowrap }
 #begin svg { width: 16px; fill: currentColor; stroke: none }
 #begin:hover, #another:hover { background: #ffc875 }
+#sail-cover {
+  flex-shrink: 0;
+  white-space: nowrap;
+  min-height: 50px;
+  padding: 0 20px;
+  border-radius: 2px;
+  border: 1px solid #fff3d666;
+  background: #06181e80;
+  backdrop-filter: blur(8px);
+  font-weight: 700;
+  font-size: 15px;
+  gap: 9px;
+}
+#sail-cover svg { width: 23px; height: 20px }
+#sail-cover:hover { border-color: #ffc875; background: #0a242cb3; color: #ffc875 }
 .touch { display: none }
-.opening .actions span { opacity: .85; font-size: 13px; text-wrap: balance }
+.opening .actions span { opacity: .85; font-size: 13px; text-wrap: balance; flex-basis: 100% }
 .picker {
   bottom: var(--bottom);
   left: max(calc(var(--x) + 1.6vw),env(safe-area-inset-left));
@@ -274,24 +291,58 @@ h1 {
   text-wrap: balance;
   text-shadow: 0 1px 4px #000, 0 2px 20px #000;
 }
-.sail-bar {
+.sail-bar, .sail-picker, .sail-actions {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  margin-top: 1.2dvh;
-  gap: 10px 24px;
 }
-.sail-bar span { opacity: .82; font-size: 13px }
-#back {
-  padding: 0 16px;
+.sail-bar {
+  margin-top: 1.1dvh;
+  gap: 8px 22px;
+}
+.sail-picker {
+  gap: 18px;
+}
+.sail-picker button {
+  position: relative;
+  min-height: 40px;
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: .82;
+}
+.sail-picker button::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  inset-inline: 0;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform .25s;
+}
+.sail-picker [aria-pressed='true'] { color: #ffd598; opacity: 1 }
+.sail-picker [aria-pressed='true']::after { transform: scaleX(1) }
+.sail-actions { gap: 10px }
+#watch, #back {
+  min-height: 38px;
+  padding: 0 14px;
   border: 1px solid #fff3d64d;
   border-radius: 2px;
   background: #06181e80;
   backdrop-filter: blur(8px);
   font-size: 13px;
+  white-space: nowrap;
 }
-#back:hover { border-color: #ffc875; background: #0a242cb3 }
+#watch:hover, #back:hover { border-color: #ffc875; background: #0a242cb3 }
+.sail p.sail-hint {
+  min-height: 0;
+  margin-top: 6px;
+  font-size: 12.5px;
+  opacity: .75;
+  transition: opacity .55s;
+}
+.sail[data-moved='true'] p.sail-hint { opacity: 0; pointer-events: none }
 .transport, .ending .actions { margin-top: 2dvh; gap: 24px; justify-content: center }
 .ending .actions { flex-wrap: wrap; row-gap: 8px }
 #play[aria-pressed='true'] .triangle, #play[aria-pressed='false'] .pause { display: none }
@@ -339,7 +390,7 @@ main:has(#status[hidden]) { animation: reveal 1.15s ease-out }
 @media (max-width: 930px) {
   #launch span { display: none }
   #launch { right: max(calc(var(--x) - 6px),env(safe-area-inset-right)) }
-  [data-scene='opening'] #launch::after { content: 'Sail a boat' }
+  [data-scene='opening'] #launch::after { content: 'Add a boat' }
 }
 @media (max-aspect-ratio: 1/1) {
   :root { --x: 6vw; --y: 3.5dvh }
@@ -353,12 +404,13 @@ main:has(#status[hidden]) { animation: reveal 1.15s ease-out }
   .film p, .ending p { font-size: clamp(17px,4.9vw,27px) }
   nav { width: 65vw }
   .transport, .ending .actions { gap: 15px }
-  #begin, #another { min-height: 44px; padding: 0 18px; font-size: 14px }
+  #begin, #another, #sail-cover { min-height: 44px; padding: 0 18px; font-size: 14px }
 }
 @media (max-width: 630px) {
   .picker button span, [data-scene='opening'] #launch::after { display: none }
-  .opening .actions { gap: 14px }
-  .opening .actions span { max-width: 9em }
+  .opening .actions { gap: 10px 12px }
+  .sail-picker { gap: 14px }
+  .sail-picker button { font-size: 13px }
 }
 @media (max-width: 420px) {
   .picker { gap: 5.5vw }
@@ -381,8 +433,11 @@ main:has(#status[hidden]) { animation: reveal 1.15s ease-out }
 @media (max-height: 540px) {
   :root { --x: 4vw; --y: 2dvh }
   #intro { margin-bottom: 2dvh; font-size: 15px }
-  #begin, #another { min-height: 40px; padding: 0 18px }
+  #begin, #another, #sail-cover { min-height: 40px; padding: 0 16px }
   .film p, .ending p { font-size: 17px }
+  .sail p { font-size: 15px }
+  .sail-bar { margin-top: 4px; gap: 4px 16px }
+  .sail p.sail-hint { display: none }
   nav { width: max(195px,41vw) }
   .transport, .ending .actions { margin-top: 6px }
   .ending button:focus-visible { outline-offset: 1px }

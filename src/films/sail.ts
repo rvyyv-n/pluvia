@@ -91,6 +91,8 @@ export type SailPose = {
   bank: number
   pitch: number
   blend: number
+  courtyardBlend: number
+  moved: boolean
   courtyard: SailCourtyard
 }
 
@@ -144,11 +146,20 @@ export function sailCameraZ(boatZ: number) {
   return 10.6 + boatZ * 0.25
 }
 
+// Match the cover paper boat's world-space footprint at (0, 0) with heading -0.38.
+export function onCoverBoat(x: number, z: number) {
+  const c = Math.cos(0.38)
+  const s = Math.sin(0.38)
+  const lx = x * c + z * s
+  const lz = -x * s + z * c
+  return (lx / 2.2) ** 2 + (lz / 1.1) ** 2 <= 1
+}
+
 function makeNight(): NightCourtyard {
   return {
     notes: [
       { x: -1.65, z: 1.05, collected: false },
-      { x: 0.12, z: -0.28, collected: false },
+      { x: 0.25, z: -0.95, collected: false },
       { x: 1.82, z: 0.88, collected: false },
     ],
     carrying: false,
@@ -195,6 +206,8 @@ export function sailboat() {
   let bank = 0
   let pitch = 0
   let blend = 0
+  let courtyardBlend = 0
+  let moved = false
   let wakeDist = 0
   let target: SailTarget | null = null
 
@@ -229,18 +242,21 @@ export function sailboat() {
           : 'Lead the small boat from the boxes over to the wet steps.'
   }
 
-  function enter(index: number) {
+  function enter(index: number, fromCover = false) {
+    const switching = active
     active = true
     film = index
     x = 0
-    z = 1.15
+    z = fromCover && !switching ? 0.15 : 1.15
     vx = 0
     vz = 0
-    heading = Math.PI * 0.58
+    heading = fromCover && !switching ? -0.38 : Math.PI * 0.58
     angularVel = 0
     speed = 0
     bank = 0
     pitch = 0
+    courtyardBlend = 0
+    moved = false
     wakeDist = 0
     target = null
     resetCourtyard(index)
@@ -251,7 +267,10 @@ export function sailboat() {
     target = null
     vx = vz = angularVel = speed = bank = pitch = 0
     echoQueue = []
-    if (immediate) blend = 0
+    if (immediate) {
+      blend = 0
+      courtyardBlend = 0
+    }
   }
 
   function setTarget(tx: number, tz: number, hold: boolean) {
@@ -471,9 +490,11 @@ export function sailboat() {
     const dt = Math.min(Math.max(rawDt, 0), 0.12)
     const rate = reduced ? 10 : 4.2
     blend += ((active ? 1 : 0) - blend) * (1 - Math.exp(-dt * rate))
+    courtyardBlend += ((active ? 1 : 0) - courtyardBlend) * (1 - Math.exp(-dt * (reduced ? 12 : 4.8)))
     const events: SailEvent[] = []
     if (!active) {
       if (blend < 0.001) blend = 0
+      if (courtyardBlend < 0.001) courtyardBlend = 0
       return { wake: null, events }
     }
 
@@ -574,6 +595,7 @@ export function sailboat() {
     }
 
     speed = Math.hypot(vx, vz)
+    if (speed > 0.32) moved = true
     const leanEase = 1 - Math.exp(-dt * 6)
     const targetBank = reduced ? 0 : clamp(-angularVel * speed * 0.085, -0.22, 0.22)
     const targetPitch = reduced ? 0 : clamp(-vFwd * 0.04, -0.1, 0.06)
@@ -611,6 +633,8 @@ export function sailboat() {
       bank,
       pitch,
       blend,
+      courtyardBlend,
+      moved,
       courtyard: {
         note,
         markers: buildMarkers(),

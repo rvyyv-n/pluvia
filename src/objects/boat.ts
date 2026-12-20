@@ -95,7 +95,7 @@ export function fleet(world: Stage) {
   })
   return (p: number, time: number, reduced: boolean, film: number, cruise?: SailPose) => {
     let count = 0
-    const s = cruise?.blend ?? 0
+    const s = cruise?.courtyardBlend ?? 0
     function place(x: number, z: number, size: number, phase: number, y = 0, fixedHeading?: number) {
       if (count >= 64) return
       const t = reduced ? 0 : time

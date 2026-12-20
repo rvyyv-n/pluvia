@@ -89,7 +89,7 @@ export function movingProps(world: Stage, { box, oval, label }: Workshop) {
     ).rotation.z = -0.8
   }
   return (p: number, cruise?: SailPose) => {
-    const s = cruise?.blend ?? 0
+    const s = cruise?.courtyardBlend ?? 0
     if (cruise && s > 0.001) {
       rise(cartons, s, 3)
       cartons.position.x = 2.05
