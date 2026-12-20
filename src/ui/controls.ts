@@ -18,13 +18,27 @@ export function controls(world: Stage) {
   const main = get('main'), canvas = get<HTMLCanvasElement>('canvas')
   const play = get('#play'), sound = get('#sound'), caption = get('#line')
   const nav = get('nav'), title = get('h1')
-  const media = matchMedia('(prefers-reduced-motion: reduce)')
-  const reduced = () => media.matches
   const controller = new AbortController()
   const { signal } = controller
+  const picker = get('.picker')
+  const opening = get('.opening'), playback = get('.film'), ending = get('.ending')
+  let film = 0
+  const destinations = films.map((story, i) => {
+    const button = document.createElement('button')
+    const number = document.createElement('span')
+    number.setAttribute('aria-hidden', 'true')
+    number.textContent = String(i + 1).padStart(2, '0')
+    button.append(number, story.title)
+    button.addEventListener('click', () => {
+      if (i !== film) change(i)
+    }, { signal })
+    picker.append(button)
+    return button
+  })
+  const media = matchMedia('(prefers-reduced-motion: reduce)')
+  const reduced = () => media.matches
   const flower = new DOMParser().parseFromString(logo, 'image/svg+xml').querySelector('g')!
   document.querySelector('.brand svg')!.replaceChildren(flower)
-  let film = 0
   let player: ReturnType<typeof transport>
   let beats: number[] = []
   const cue = (p: number) => p === 0 ? -1 : lineAt(films[film], p)
@@ -41,7 +55,6 @@ export function controls(world: Stage) {
   function home() {
     audio?.reset()
     player = transport(0, films[film].secondsPerUnit)
-    main.dataset.scene = 'opening'
   }
   click('#begin', () => player.play(true))
   click('#replay', () => {
@@ -74,7 +87,12 @@ export function controls(world: Stage) {
       stop.setAttribute('aria-label', stop.title)
     })
     active = -1
-    get('#number').textContent = '0' + (film + 1)
+    destinations.forEach((button, i) => {
+      button.ariaPressed = String(i === film)
+    })
+    const next = films[(film + 1) % films.length].title
+    get('#another span').textContent = next
+    get('#another').setAttribute('aria-label', 'Next film, ' + next)
     get('#intro').textContent = story.intro
     get('#closing').textContent = story.ending
     mood = story.mood
@@ -82,9 +100,9 @@ export function controls(world: Stage) {
     url.hidden = true
     audio?.select(film, mood)
   }
-  function change(direction: number) {
-    select(film + direction)
-    history.replaceState(null, '', location.pathname + filmHash(film, world.launches))
+  function change(index: number) {
+    select(index)
+    history.replaceState(null, '', location.pathname + location.search + filmHash(film, world.launches))
   }
   function openLink() {
     const saved = readFilm(location.hash)
@@ -97,9 +115,7 @@ export function controls(world: Stage) {
   }
   openLink()
   window.addEventListener('hashchange', openLink, { signal })
-  click('#prev', () => change(-1))
-  click('#next', () => change(1))
-  click('#another', () => change(1))
+  click('#another', () => change(film + 1))
   click('#sound', () => {
     audio ??= soundtrack()
     enabled = !enabled
@@ -146,9 +162,10 @@ export function controls(world: Stage) {
       if (e.key === 'Escape') url.hidden = true
       return
     } else if (e.target instanceof HTMLInputElement) return
-    else if (main.dataset.scene === 'opening' && ['ArrowLeft', 'ArrowRight'].includes(e.key))
-      change(e.key === 'ArrowLeft' ? -1 : 1)
-    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') player.step(1, beats, cue)
+    else if (main.dataset.scene === 'opening' && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      change(film + (e.key === 'ArrowLeft' ? -1 : 1))
+      if (picker.contains(document.activeElement)) destinations[film].focus()
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') player.step(1, beats, cue)
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') player.step(-1, beats, cue)
     else if (e.key === 'PageDown' || e.key === 'PageUp') player.step(e.key === 'PageDown' ? 1 : -1, chapterStops)
     else if (e.key === 'Home') home()
@@ -197,7 +214,15 @@ export function controls(world: Stage) {
     dusk.value += (Number(mood === 2) - dusk.value) * ease
     const scene = p < 0.32 && !player.playing ? 'opening' : p >= end - 0.04 ? 'ending' : 'film'
     if (main.dataset.scene !== scene) {
+      const focused = document.activeElement
       main.dataset.scene = scene
+      opening.inert = picker.inert = scene !== 'opening'
+      playback.inert = scene !== 'film'
+      ending.inert = scene !== 'ending'
+      if (focused?.closest('[inert]')) {
+        const target = scene === 'opening' ? get('#begin') : scene === 'film' ? play : get('#replay')
+        target.focus({ preventScroll: true })
+      }
       if (scene !== 'ending') url.hidden = true
     }
     if (play.ariaPressed !== String(player.playing)) play.ariaPressed = String(player.playing)
@@ -222,6 +247,7 @@ export function controls(world: Stage) {
   function dispose() {
     clearTimeout(copied)
     controller.abort()
+    picker.replaceChildren()
     nav.replaceChildren()
     void audio?.dispose()
   }

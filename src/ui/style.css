@@ -80,8 +80,8 @@ button:active { transform: scale(.96) }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--paper); outline-offset: 5px }
 header, .picker, #launch, #show { position: absolute; z-index: 1 }
 header {
-  left: var(--x);
-  right: var(--x);
+  left: max(var(--x),env(safe-area-inset-left));
+  right: max(var(--x),env(safe-area-inset-right));
   top: max(env(safe-area-inset-top), var(--y));
   gap: 22px;
   pointer-events: none;
@@ -101,19 +101,19 @@ header button { pointer-events: auto }
   position: absolute;
   opacity: 0;
   visibility: hidden;
-  transition: opacity .55s, visibility .55s;
+  transition: opacity .55s, visibility 0s .55s;
   pointer-events: none;
 }
 [data-scene='opening'] :is(.opening,.picker),
 [data-scene='film'] .film,
-[data-scene='ending'] .ending { opacity: 1; visibility: visible }
+[data-scene='ending'] .ending { opacity: 1; visibility: visible; transition-delay: 0s }
 [data-scene='opening'] :is(.opening,.picker) button,
 [data-scene='film'] .film button,
 [data-scene='ending'] .ending :is(button,input) { pointer-events: auto }
 .opening {
   container-type: inline-size;
   top: 48%;
-  left: calc(var(--x) + 1.6vw);
+  left: max(calc(var(--x) + 1.6vw),env(safe-area-inset-left));
   width: min(38vw,70dvh);
   transform: translateY(-50%);
 }
@@ -144,14 +144,41 @@ h1 {
   padding: 0 26px;
   text-shadow: none;
 }
+#begin { flex-shrink: 0; white-space: nowrap }
 #begin svg { width: 16px; fill: currentColor; stroke: none }
 #begin:hover, #another:hover { background: #ffc875 }
-.actions span { opacity: .8 }
 .touch { display: none }
-.picker { bottom: var(--bottom); left: calc(var(--x) - 10px); gap: 16px; font-variant-numeric: tabular-nums }
-.rule { width: 52px; height: 1px; background: #fff5da78 }
-#number { font-weight: 700 }
-#launch { bottom: var(--bottom); right: var(--x); font-size: 13px }
+.opening .actions span { opacity: .85; font-size: 13px; text-wrap: balance }
+.picker {
+  bottom: var(--bottom);
+  left: max(calc(var(--x) + 1.6vw),env(safe-area-inset-left));
+  gap: clamp(24px,3vw,52px);
+}
+.picker button {
+  position: relative;
+  gap: 9px;
+  font-size: clamp(14px,1.1vw,18px);
+  white-space: nowrap;
+}
+.picker button span {
+  font-size: .78em;
+  font-variant-numeric: tabular-nums;
+  opacity: .8;
+}
+.picker button::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  inset-inline: 0;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform .25s;
+}
+.picker [aria-pressed='true'] { color: #ffd598 }
+.picker [aria-pressed='true']::after { transform: scaleX(1) }
+#another svg { width: 18px }
+#launch { bottom: var(--bottom); right: max(var(--x),env(safe-area-inset-right)); font-size: 13px }
 #launch svg { width: 29px; height: 26px }
 .film, .ending {
   left: 50%;
@@ -213,7 +240,7 @@ main:has(#status[hidden]) { animation: reveal 1.15s ease-out }
 }
 @media (max-width: 930px) {
   #launch span { display: none }
-  #launch { right: calc(var(--x) - 6px) }
+  #launch { right: max(calc(var(--x) - 6px),env(safe-area-inset-right)) }
   [data-scene='opening'] #launch::after { content: 'Sail a boat' }
 }
 @media (max-aspect-ratio: 1/1) {
@@ -228,17 +255,22 @@ main:has(#status[hidden]) { animation: reveal 1.15s ease-out }
   nav { width: 65vw }
   .transport, .ending .actions { gap: 15px }
   #begin, #another { min-height: 44px; padding: 0 18px; font-size: 14px }
-  .picker { gap: 10px }
+}
+@media (max-width: 630px) {
+  .picker button span, [data-scene='opening'] #launch::after { display: none }
+  .opening .actions { gap: 14px }
+  .opening .actions span { max-width: 9em }
 }
 @media (max-width: 420px) {
-  .picker { gap: 6px }
-  .rule { width: 32px }
+  .picker { gap: 5.5vw }
   .film, .ending { bottom: max(calc(var(--bottom) + 6dvh), calc(var(--bottom) + 45px)) }
 }
 @media (max-width: 360px) {
   .opening { top: 13%; width: min(81vw,43dvh) }
   header, .ending .actions { gap: 9px }
-  .rule { width: 22px }
+  .picker { gap: 4.5vw }
+  .picker button { font-size: 13px }
+  #another { padding: 0 10px; gap: 5px }
   #launch { gap: 6px }
   #launch svg { width: 24px }
 }
@@ -248,7 +280,8 @@ main:has(#status[hidden]) { animation: reveal 1.15s ease-out }
   #begin, #another { min-height: 40px; padding: 0 18px }
   .film p, .ending p { font-size: 17px }
   nav { width: max(195px,41vw) }
-  .transport, .ending .actions { margin-top: 0 }
+  .transport, .ending .actions { margin-top: 6px }
+  .ending button:focus-visible { outline-offset: 1px }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::after, *::before { transition: none !important; animation: none !important }

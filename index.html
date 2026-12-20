@@ -48,15 +48,11 @@
         <p id="intro"></p>
         <div class="actions">
           <button id="begin"><svg viewBox="0 0 20 20"><path d="M5 3.8Q5 2 7 3L17 9Q18.5 10 17 11L7 17Q5 18 5 16.2Z"/></svg>Play film</button>
-          <span class="desktop">or scroll</span><span class="touch">or swipe</span>
+          <span class="desktop">Scroll to advance</span><span class="touch">Swipe up to advance</span>
         </div>
       </div>
-      <div class="picker" role="group" aria-label="Choose a film">
-        <button id="prev" aria-label="Previous film"><svg viewBox="0 0 24 24"><path d="M3 12h18M11 4l-8 8 8 8"/></svg></button>
-        <span id="number">01</span><span class="rule"></span>03
-        <button id="next" aria-label="Next film"><svg viewBox="0 0 24 24"><path d="M3 12h18M13 4l8 8-8 8"/></svg></button>
-      </div>
-      <section class="film" aria-label="Film">
+      <div class="picker" role="group" aria-label="Choose a film"></div>
+      <section class="film" inert aria-label="Film">
         <p id="line" aria-live="polite"></p>
         <div class="transport">
           <button id="play" aria-label="Autoplay" aria-pressed="false">
@@ -68,12 +64,15 @@
           <nav aria-label="Chapters"></nav>
         </div>
       </section>
-      <div class="ending">
+      <div class="ending" inert>
         <p id="closing" aria-live="polite"></p>
         <div class="actions">
           <button id="replay">Replay</button>
           <button id="share">Copy link</button>
-          <button id="another">Next film</button>
+          <button id="another">
+            <span></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg>
+          </button>
         </div>
         <input hidden readonly aria-label="Copy this film link" />
       </div>

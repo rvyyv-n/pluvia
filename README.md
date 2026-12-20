@@ -14,7 +14,7 @@
 
 ## The films
 
-Three short pieces of fiction take place in the same flooded courtyard. Each lasts about a minute. Pick a film with the arrows, press play or scroll at your own pace.
+Three short pieces of fiction take place in the same flooded courtyard. Each lasts about a minute. Pick a film by title, press play or scroll at your own pace.
 
 - **Night Shift** follows a child who leaves a folded account of each day inside a parent’s work boot.
 - **The Duet** begins when a piano student hears someone else struggling with bar fourteen. Try it with headphones.
@@ -60,15 +60,16 @@ Each film uses one of the original atmospheres. **Drizzle** brings clear glass, 
 
 | To | Use |
 | --- | --- |
-| Choose a film on the cover | Left and right arrows or the on-screen arrows |
+| Choose a film on the cover | Select a title or use the left and right arrow keys |
 | Start or pause | Play, pause or Space outside a button |
-| Move in either direction | Scroll, drag, swipe or use the up and down arrows |
-| Select a chapter | Select a dot below the captions |
+| Move in either direction | Scroll, drag or swipe |
+| Pause on a caption | Use the arrow keys during the film |
+| Select a chapter | Select a dot below the captions or use Page Up and Page Down |
 | Return to the cover | Home or the Pluvia wordmark |
 | Go to the ending | End |
 | Sail a boat | Tap the pool or select the boat button |
 | Hide or restore the interface | Corner icon or H, Escape to restore |
-| Hear the rain and piano | Select the waveform |
+| Hear the rain, music and sound effects | Select the waveform |
 | Share this film and your boats | Copy link at the ending |
 
 Sound starts off. A gesture takes over playback until you settle. Reduced motion skips the opening camera move, pointer parallax and tap effects, and slows the weather.
