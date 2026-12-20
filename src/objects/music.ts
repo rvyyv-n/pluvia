@@ -1,5 +1,6 @@
 import type { Stage } from '../scene/stage'
 import { duetSeconds, keyDepth, notes, pendulumAngle } from '../films/score'
+import type { SailPose } from '../films/sail'
 import { smooth } from '../films/timeline'
 import { group, rise, interval, type Workshop } from './props'
 
@@ -66,7 +67,51 @@ export function musicProps(world: Stage, { box, oval, label }: Workshop) {
     oval(note, tint, 0.146, 0.317, 0, 0.046, 0.121, 0.031).rotation.z = 0.72
     return note
   })
-  return (p: number) => {
+  return (p: number, cruise?: SailPose, t = 0) => {
+    const s = cruise?.blend ?? 0
+    if (cruise && s > 0.001) {
+      rise(board, s, 3)
+      if (!board.visible) return
+      board.position.x = 0
+      board.position.z = -2.18
+      board.rotation.y = 0
+      board.scale.setScalar(1)
+      keys.position.y = 0.38
+      tempo.visible = false
+      measure.visible = true
+      clock.position.x = -2.65
+      clock.rotation.y = 0.24
+      pendulum.rotation.z = 0.28 * Math.sin(t * 2.2)
+      const sailKeys = cruise.courtyard.duet.keys
+      for (const { frequency, pivot, light } of pivots) {
+        const hit = sailKeys.find((k) => k.frequency === frequency)
+        const depth = hit ? hit.depth : 0
+        pivot.rotation.x = depth * 0.11
+        light.visible = depth > 0.01
+        light.scale.setScalar(depth)
+      }
+      let left = 0,
+        right = 6
+      for (const chime of chimes) chime.visible = false
+      for (const key of sailKeys) {
+        if (key.chimeAge >= 1 || (key.side < 0 ? left >= 6 : right >= 12)) continue
+        const chime = chimes[key.side < 0 ? left++ : right++]
+        chime.visible = true
+        const age = key.chimeAge
+        const idx = Math.round(12 * Math.log2(key.frequency / 440)) + 19
+        const x = pivots[idx]?.pivot.position.x ?? key.x
+        chime.position.set(
+          x * (1 - age * 0.4) + key.side * 1.1 * age,
+          0.75 + 1.15 * age + 0.48 * Math.sin(age * Math.PI),
+          0.9 - 0.25 * age,
+        )
+        chime.rotation.z = key.side * 0.34 * Math.cos(age * 5)
+        chime.scale.setScalar(Math.sin(age * Math.PI))
+      }
+      return
+    }
+    board.position.x = 0
+    board.scale.setScalar(1)
     const visible = interval(p, 0.09, 0.39, 5.7, 5.97)
     rise(board, visible, 3)
     if (!board.visible) return

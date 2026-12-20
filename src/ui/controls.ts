@@ -287,9 +287,20 @@ export function controls(world: Stage) {
     const p = paused || sailor.active ? player.position : player.tick(dt, !!drag)
     const forward = (held.has('ArrowUp') || held.has('KeyW') ? 1 : 0) - (held.has('ArrowDown') || held.has('KeyS') ? 1 : 0)
     const turn = (held.has('ArrowLeft') || held.has('KeyA') ? 1 : 0) - (held.has('ArrowRight') || held.has('KeyD') ? 1 : 0)
-    const wake = paused ? null : sailor.step(dt, { forward, turn, target: null }, reduced())
-    if (wake) world.leaveWake(wake.x, wake.z, wake.strength)
+    const stepped = paused ? { wake: null, events: [] } : sailor.step(dt, { forward, turn, target: null }, reduced())
+    if (stepped.wake) world.leaveWake(stepped.wake.x, stepped.wake.z, stepped.wake.strength)
+    for (const ev of stepped.events) {
+      if (!reduced()) world.leaveWake(ev.x, ev.z, 0.95)
+      if (!enabled) continue
+      if (ev.kind === 'cue') audio?.cue(ev.effect, ev.pan)
+      else if (ev.kind === 'note') audio?.note(ev.frequency, ev.pan, ev.warmth)
+      else audio?.chime(ev.frequencies)
+    }
     lastPose = sailor.pose()
+    if (sailor.active && sailNote.textContent !== lastPose.courtyard.note) {
+      sailNote.textContent = lastPose.courtyard.note
+      if (!reduced()) sailNote.animate({ opacity: [0, 1] }, 220)
+    }
     const ease = 1 - Math.exp(-dt * 2.8)
     world.pointer.lerp(pointer, ease)
     const { night, dusk } = world.u

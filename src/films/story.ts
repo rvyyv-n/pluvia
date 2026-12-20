@@ -100,7 +100,7 @@ export function story(world: Stage) {
   const sailingView = V(2.05, 0.28, 2.6)
   return (playhead: number, t: number, reduced: boolean, film: number, cruise?: SailPose) => {
     const s = cruise?.blend ?? 0
-    for (let i = 0; i < sets.length; i++) sets[i](film === i ? playhead : 0)
+    for (let i = 0; i < sets.length; i++) sets[i](film === i ? playhead : 0, film === i ? cruise : undefined, t)
     // Only the child's drawings come to life in the original glass cycle.
     const position = film === 0 ? nightCycle(playhead) : 0
     const { from, to, blend: f } = frame(position)
@@ -161,7 +161,7 @@ export function story(world: Stage) {
     vessel.body.rotation.z += pitch
     vessel.body.scale.setScalar(size)
     world.u.boatPose.value.set(x, y, z, size)
-    sail(playhead, t, reduced, film)
+    sail(playhead, t, reduced, film, cruise)
     vessel.sync()
     fish.pose(t, from === 1 ? smooth(0, 0.54, f) : 0)
     pod.pose(t, from === 2 ? smooth(0.01, 0.5, f) : 0)

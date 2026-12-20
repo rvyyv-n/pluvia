@@ -2,6 +2,7 @@ import * as T from 'three'
 import type { Stage } from '../scene/stage'
 import { Surface, V, color, tau, cos, sin, sculpture } from '../scene/model'
 import { lockerEntrance, smooth } from '../films/timeline'
+import type { SailPose } from '../films/sail'
 import { group, rise, interval, type Workshop } from './props'
 import { paper } from './boat'
 
@@ -90,7 +91,32 @@ export function nightProps(world: Stage, { box, part, oval, label }: Workshop) {
     folded.setMatrixAt(i > 4 ? i - 1 : i, item.matrix)
   }
   const number = label(locker, '01', 0, 0.98, 0.34, 0.35)
-  return (p: number) => {
+  return (p: number, cruise?: SailPose) => {
+    const s = cruise?.blend ?? 0
+    if (cruise && s > 0.001) {
+      rise(boots, s, 2)
+      boots.position.x = -2.05
+      boots.position.z = -1.65
+      boots.rotation.y = -0.35
+      boots.scale.setScalar(0.84)
+      rise(locker, s, 3.25)
+      locker.position.x = 2.1
+      locker.position.z = -1.75
+      locker.rotation.y = -0.48
+      locker.scale.setScalar(0.76)
+      const state = cruise.courtyard.night
+      number.visible = state.delivered > 0
+      folded.count = Math.min(11, 2 + state.delivered * 3)
+      hinge.rotation.y = -1.99 * state.lockerOpen
+      return
+    }
+    boots.position.x = -0.64
+    boots.position.z = -0.42
+    boots.rotation.y = -0.53
+    boots.scale.setScalar(1)
+    locker.position.z = -0.55
+    locker.rotation.y = -0.16
+    locker.scale.setScalar(1)
     rise(boots, interval(p, 0.16, 0.62, 1.31, 1.61), 2)
     rise(locker, interval(p, lockerEntrance, 5, 5.77, 5.99), 3.25)
     // The middle boat on the second shelf is the moving original.

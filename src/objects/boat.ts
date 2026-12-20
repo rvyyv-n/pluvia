@@ -4,6 +4,7 @@ import type { Stage } from '../scene/stage'
 import { random } from '../scene/grove'
 import { smooth } from '../films/timeline'
 import { clearScenery } from '../films/routes'
+import { courtyardObstacles, type SailPose } from '../films/sail'
 
 // Each fold has its own normals and a thin unprinted edge.
 export function paper(steps: number) {
@@ -63,9 +64,26 @@ export function fleet(world: Stage) {
   twin.add(paper(6))
   const r = random(528)
   const group = sculpture(world, 9)
-  const mesh = new T.InstancedMesh(paper(3).geometry(), group.solid, 48)
+  const mesh = new T.InstancedMesh(paper(3).geometry(), group.solid, 64)
   group.body.add(mesh)
   mesh.frustumCulled = false
+  const ringGeo = new T.RingGeometry(0.76, 1, 28)
+  ringGeo.rotateX(-Math.PI / 2)
+  const beacons = new T.InstancedMesh(
+    ringGeo,
+    new T.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.62,
+      depthWrite: false,
+      side: T.DoubleSide,
+    }),
+    12,
+  )
+  beacons.frustumCulled = false
+  beacons.visible = false
+  world.scene.add(beacons)
+  const tintColor = new T.Color()
   const tmp = new T.Object3D()
   const flotilla = Array.from({ length: 32 }, (_, i) => {
     const side = i % 2 ? 1 : -1
@@ -75,44 +93,106 @@ export function fleet(world: Stage) {
       size: 0.12 + 0.16 * r(),
     }
   })
-  return (p: number, time: number, reduced: boolean, film: number) => {
+  return (p: number, time: number, reduced: boolean, film: number, cruise?: SailPose) => {
     let count = 0
-    function place(x: number, z: number, size: number, phase: number) {
+    const s = cruise?.blend ?? 0
+    function place(x: number, z: number, size: number, phase: number, y = 0, fixedHeading?: number) {
+      if (count >= 64) return
       const t = reduced ? 0 : time
       const wave = t * 0.8 + phase
       tmp.position.set(
-        x + sin(wave * 0.7) * 0.15,
-        size * 0.04 * sin(wave * 2),
-        z + cos(wave) * 0.093,
+        x + (fixedHeading === undefined ? sin(wave * 0.7) * 0.15 : 0),
+        y + size * 0.04 * sin(wave * 2),
+        z + (fixedHeading === undefined ? cos(wave) * 0.093 : 0),
       )
-      tmp.rotation.set(0.057 * sin(wave), phase + sin(wave * 0.6) * 0.31, 0.058 * cos(wave))
+      tmp.rotation.set(
+        0.057 * sin(wave),
+        fixedHeading ?? phase + sin(wave * 0.6) * 0.31,
+        0.058 * cos(wave),
+      )
       tmp.scale.setScalar(size)
       tmp.updateMatrix()
       mesh.setMatrixAt(count++, tmp.matrix)
     }
-    twin.body.visible = film === 2 && p > 5.29
-    if (twin.body.visible) {
-      const fold = smooth(5.31, 5.58, p)
-      const launch = smooth(5.55, 5.77, p)
-      const size = 0.32 * smooth(5.29, 5.53, p)
-      twin.uniforms.bend.value = 1 - fold
-      twin.body.scale.set(size, size * 0.86, size)
-      twin.body.position.set(1.16 + 0.82 * launch, 0.81 * (1 - launch), 0.22 + 1.68 * launch)
-      twin.body.rotation.set(0.62 * (1 - fold), -0.24 - 0.38 * launch, -0.11)
-    }
-    if (film === 1 && p > 2.83) {
-      const reply = smooth(2.83, 3.1, p) * (1 - smooth(4.19, 4.36, p)) + smooth(4.88, 5.21, p)
-      const x = 1.41 - 2.72 * smooth(2.85, 3.53, p) + 3.22 * smooth(4.36, 5.39, p)
-      // Pass behind the first player when the two boats exchange sides.
-      const crossing = smooth(2.73, 3.05, p) * (1 - smooth(3.41, 3.73, p))
-      const home = smooth(5.69, 5.85, p)
-      place(x, 1.42 - 1.13 * crossing + 0.39 * home, 0.35 * reply + 0.06 * home, -0.58)
-    }
-    if (film === 0 && p >= 5.69) {
-      for (let i = 0; i < flotilla.length; i++) {
-        const a = flotilla[i]
-        const f = smooth(5.69 + i * 0.004, 5.85 + i * 0.004, p)
-        place(0.46 + (a.x - 0.46) * f, 0.8 + (a.z - 0.8) * f, a.size * f, i * 2.37)
+    if (cruise && s > 0.001) {
+      const cy = cruise.courtyard
+      if (film === 0) {
+        twin.body.visible = false
+        for (const [i, item] of cy.night.notes.entries()) {
+          if (!item.collected) place(item.x, item.z, 0.19 * s, i * 2.1)
+        }
+        if (cy.night.carrying) {
+          place(cruise.x, cruise.z, 0.14 * s, 0.5, 0.17, cruise.heading)
+        }
+        if (cy.night.delivered >= 3 && cy.night.lockerVisited) {
+          for (let i = 0; i < 10; i++) {
+            const a = flotilla[i]
+            place(1.75 + a.x * 0.25, -1.55 + (i % 4) * 0.45, 0.13 * s, i * 1.9)
+          }
+        }
+      } else if (film === 1) {
+        twin.body.visible = false
+        const comp = cy.duet.companion
+        place(comp.x, comp.z, 0.36 * s, -0.58, 0, comp.heading)
+      } else {
+        const ferry = cy.moving.twin
+        twin.body.visible = ferry.state !== 'respawning'
+        if (twin.body.visible) {
+          const size = 0.29 * s
+          twin.uniforms.bend.value = 0
+          twin.body.scale.set(size, size * 0.88, size)
+          twin.body.position.set(ferry.x, 0.015 * sin(time * 2.2), ferry.z)
+          twin.body.rotation.set(0, ferry.heading, 0)
+        }
+        for (const [i, item] of cy.moving.deliveredBoats.entries()) {
+          place(item.x, item.z, 0.22 * s, i * 1.7, 0, item.heading)
+        }
+      }
+      const markers = cy.markers
+      let bCount = 0
+      for (const m of markers) {
+        if (bCount >= 12) break
+        const rad = m.radius * (0.88 + 0.18 * (reduced ? 0.5 : m.pulse)) * s
+        tmp.position.set(m.x, 0.025, m.z)
+        tmp.rotation.set(0, 0, 0)
+        tmp.scale.setScalar(rad)
+        tmp.updateMatrix()
+        beacons.setMatrixAt(bCount, tmp.matrix)
+        beacons.setColorAt(bCount, tintColor.setHex(m.tint))
+        bCount++
+      }
+      beacons.visible = bCount > 0
+      beacons.count = bCount
+      if (bCount) {
+        beacons.instanceMatrix.needsUpdate = true
+        if (beacons.instanceColor) beacons.instanceColor.needsUpdate = true
+      }
+    } else {
+      beacons.visible = false
+      twin.body.visible = film === 2 && p > 5.29
+      if (twin.body.visible) {
+        const fold = smooth(5.31, 5.58, p)
+        const launch = smooth(5.55, 5.77, p)
+        const size = 0.32 * smooth(5.29, 5.53, p)
+        twin.uniforms.bend.value = 1 - fold
+        twin.body.scale.set(size, size * 0.86, size)
+        twin.body.position.set(1.16 + 0.82 * launch, 0.81 * (1 - launch), 0.22 + 1.68 * launch)
+        twin.body.rotation.set(0.62 * (1 - fold), -0.24 - 0.38 * launch, -0.11)
+      }
+      if (film === 1 && p > 2.83) {
+        const reply = smooth(2.83, 3.1, p) * (1 - smooth(4.19, 4.36, p)) + smooth(4.88, 5.21, p)
+        const x = 1.41 - 2.72 * smooth(2.85, 3.53, p) + 3.22 * smooth(4.36, 5.39, p)
+        // Pass behind the first player when the two boats exchange sides.
+        const crossing = smooth(2.73, 3.05, p) * (1 - smooth(3.41, 3.73, p))
+        const home = smooth(5.69, 5.85, p)
+        place(x, 1.42 - 1.13 * crossing + 0.39 * home, 0.35 * reply + 0.06 * home, -0.58)
+      }
+      if (film === 0 && p >= 5.69) {
+        for (let i = 0; i < flotilla.length; i++) {
+          const a = flotilla[i]
+          const f = smooth(5.69 + i * 0.004, 5.85 + i * 0.004, p)
+          place(0.46 + (a.x - 0.46) * f, 0.8 + (a.z - 0.8) * f, a.size * f, i * 2.37)
+        }
       }
     }
     for (const [i, launch] of world.launches.entries()) {
@@ -126,7 +206,20 @@ export function fleet(world: Stage) {
       }
       const angle = nearby * 2.4
       const radius = 0.59 * Math.sqrt(nearby) * f
-      const [x, z] = clearScenery(film, p, launch.x + radius * cos(angle), launch.z + radius * sin(angle))
+      let [x, z] = clearScenery(film, p, launch.x + radius * cos(angle), launch.z + radius * sin(angle))
+      if (s > 0.001) {
+        for (const box of courtyardObstacles(film)) {
+          const ax = box.rx + 0.34, az = box.rz + 0.34
+          const dx = (x - box.x) / ax, dz = (z - box.z) / az
+          const d = Math.hypot(dx, dz)
+          if (d < 1) {
+            const ux = d > 0.001 ? dx / d : 0
+            const uz = d > 0.001 ? dz / d : 1
+            x += (box.x + ux * ax - x) * s
+            z += (box.z + uz * az - z) * s
+          }
+        }
+      }
       const hero = world.u.boatPose.value
       const distance = Math.hypot((x - hero.x) * 0.55, z - hero.z)
       const clear = smooth(0.82 * hero.w, 0.82 * hero.w + 0.52, distance)

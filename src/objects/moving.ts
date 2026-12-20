@@ -1,4 +1,5 @@
 import type { Stage } from '../scene/stage'
+import type { SailPose } from '../films/sail'
 import { smooth } from '../films/timeline'
 import { group, rise, interval, type Workshop } from './props'
 
@@ -87,7 +88,35 @@ export function movingProps(world: Stage, { box, oval, label }: Workshop) {
       0.06,
     ).rotation.z = -0.8
   }
-  return (p: number) => {
+  return (p: number, cruise?: SailPose) => {
+    const s = cruise?.blend ?? 0
+    if (cruise && s > 0.001) {
+      rise(cartons, s, 3)
+      cartons.position.x = 2.05
+      cartons.position.z = -1.6
+      cartons.rotation.y = -0.42
+      cartons.scale.setScalar(0.68)
+      flaps[0].rotation.x = -2.15
+      flaps[1].rotation.x = 2.98
+      bear.position.y = 1.42
+      rise(steps, s, 2.4)
+      steps.position.x = -2.05
+      steps.position.z = -1.65
+      steps.rotation.y = 0.28
+      steps.scale.setScalar(0.68)
+      visitor.visible = true
+      visitor.scale.setScalar(0.78)
+      visitor.position.set(-0.98, 0.35 + 0.78 * 0.56, 0)
+      visitor.rotation.y = 0.52
+      memory.visible = false
+      return
+    }
+    cartons.position.z = -0.47
+    cartons.scale.setScalar(1)
+    steps.position.x = 0
+    steps.position.z = -1.36
+    steps.rotation.y = -0.21
+    steps.scale.setScalar(1)
     const first = interval(p, 0.34, 0.63, 1.09, 1.39)
     const unpack = interval(p, 3.12, 3.37, 3.65, 3.99)
     const opening = first + unpack * smooth(3.25, 3.48, p)

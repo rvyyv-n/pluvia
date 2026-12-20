@@ -68,6 +68,7 @@ Each film uses one of the original atmospheres. **Drizzle** brings clear glass, 
 | Return to the cover | Home or the Pluvia wordmark |
 | Go to the ending | End |
 | Sail a boat | Tap the pool or select the boat button |
+| Explore a courtyard after the film | Select Sail at the ending, then use arrows/WASD or tap/drag the water |
 | Hide or restore the interface | Corner icon or H, Escape to restore |
 | Hear the rain, music and sound effects | Select the waveform |
 | Adjust render quality, blur or film grain | Select the sliders button |
