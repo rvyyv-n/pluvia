@@ -56,7 +56,8 @@ export function musicProps(world: Stage, { box, oval, label }: Workshop) {
   box(pendulum, gold, 0, 0.77, 0, 0.05, 1.51, 0.04)
   box(pendulum, 0xe8bb75, 0, 1.08, 0.015, 0.23, 0.29, 0.106, 0.023)
   oval(pendulum, gold, 0, 0, 0.04, 0.128, 0.128, 0.065)
-  label(tower, '14', 0, 0.36, 0.45, 0.49)
+  const measure = label(tower, '14', 0, 0.36, 0.45, 0.49)
+  const tempo = label(tower, '68', 0, 0.36, 0.45, 0.49)
   const chimes = Array.from({ length: 12 }, (_, i) => {
     const note = group(board)
     const tint = i < 6 ? 0xffc454 : 0x94e1db
@@ -66,15 +67,16 @@ export function musicProps(world: Stage, { box, oval, label }: Workshop) {
     return note
   })
   return (p: number) => {
-    const visible = interval(p, 0.09, 0.39, 5.41, 5.82)
+    const visible = interval(p, 0.09, 0.39, 5.7, 5.97)
     rise(board, visible, 3)
     if (!board.visible) return
     const solo = interval(p, 1.2, 1.78, 2.42, 2.92)
-    const silence = interval(p, 4.27, 4.42, 4.87, 5.06)
+    tempo.visible = p >= 2.31 && p < 3.3
+    measure.visible = !tempo.visible
     board.rotation.y = 0.32 * Math.cos(p * 2.8)
-    board.position.z = -1.02 - 0.46 * solo
+    board.position.z = -1.78 - 0.22 * solo - 0.32 * interval(p, 2.74, 3, 3.47, 3.71)
     keys.position.y = 0.61 + 0.13 * solo
-    pendulum.rotation.z = pendulumAngle(p) * (1 - silence)
+    pendulum.rotation.z = pendulumAngle(p) * (1 - smooth(3.26, 3.3, p))
     clock.position.x = -0.96 + 1.94 * solo + 0.99 * smooth(2.72, 3.67, p)
     clock.rotation.y = -0.25 * board.rotation.y
     for (const { frequency, pivot, light } of pivots) {

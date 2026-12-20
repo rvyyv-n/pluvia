@@ -33,25 +33,28 @@ export function movingProps(world: Stage, { box, oval, label }: Workshop) {
     box(flap, tape, 0, 0.023, -side * 0.38, 1.85, 0.012, 0.19)
     return flap
   })
-  const bear = group(parcel)
-  const fur = 0xb96e34,
-    cream = 0xf6cf8a,
-    eye = 0x281820
-  oval(bear, fur, 0, 0, 0, 0.43, 0.56, 0.34)
-  oval(bear, fur, 0, 0.58, 0, 0.52, 0.44, 0.4)
-  oval(bear, cream, 0, 0.48, 0.33, 0.255, 0.178, 0.12)
-  oval(bear, eye, 0, 0.55, 0.44, 0.079, 0.052, 0.045)
-  for (const side of [-1, 1]) {
-    oval(bear, fur, 0.394 * side, 0.87, 0, 0.185, 0.19, 0.132)
-    oval(bear, cream, 0.394 * side, 0.875, 0.083, 0.123, 0.124, 0.06)
-    oval(bear, eye, 0.196 * side, 0.67, 0.37, 0.045, 0.055, 0.034)
-    oval(bear, 0xfff2db, 0.196 * side - 0.01, 0.69, 0.397, 0.012, 0.012, 0.008)
-    oval(bear, fur, 0.45 * side, 0.065, 0.1, 0.15, 0.38, 0.2).rotation.z = side * 0.79
+  function teddy(parent: typeof parcel, blue: boolean) {
+    const bear = group(parent)
+    const fur = 0xb96e34,
+      cream = 0xf6cf8a,
+      eye = 0x281820
+    oval(bear, fur, 0, 0, 0, 0.43, 0.56, 0.34)
+    oval(bear, fur, 0, 0.58, 0, 0.52, 0.44, 0.4)
+    oval(bear, cream, 0, 0.48, 0.33, 0.255, 0.178, 0.12)
+    oval(bear, eye, 0, 0.55, 0.44, 0.079, 0.052, 0.045)
+    for (const side of [-1, 1]) {
+      oval(bear, fur, 0.394 * side, 0.87, 0, 0.185, 0.19, 0.132)
+      oval(bear, cream, 0.394 * side, 0.875, 0.083, 0.123, 0.124, 0.06)
+      oval(bear, eye, 0.196 * side, 0.67, 0.37, 0.045, 0.055, 0.034)
+      oval(bear, 0xfff2db, 0.196 * side - 0.01, 0.69, 0.397, 0.012, 0.012, 0.008)
+      oval(bear, fur, 0.45 * side, 0.065, 0.1, 0.15, 0.38, 0.2).rotation.z = side * 0.79
+    }
+    box(bear, blue ? 0x17619d : 0xad3931, 0, 0.19, 0.15, 0.62, 0.104, 0.39, 0.05)
+    box(bear, blue ? 0x2e9ed6 : 0xc44332, 0.13, 0.04, 0.36, 0.13, blue ? 0.63 : 0.38, 0.09).rotation.z = 0.28
+    bear.rotation.z = blue ? 0.18 : -0.13
+    return bear
   }
-  box(bear, 0xad3931, 0, 0.19, 0.15, 0.62, 0.104, 0.39, 0.05)
-  box(bear, 0xc44332, 0.13, 0.04, 0.36, 0.13, 0.38, 0.09).rotation.z = 0.28
-  bear.rotation.z = -0.13
-
+  const bear = teddy(parcel, false)
   const steps = group(world.scene, 0, 0, -1.36)
   steps.rotation.y = -0.21
   for (let i = 0; i < 3; i++) {
@@ -61,7 +64,9 @@ export function movingProps(world: Stage, { box, oval, label }: Workshop) {
     for (let j = -2; j < 3; j++)
       box(step, 0x593b32, j * 0.88 + 0.19 * (i % 2), 0.155, 0.45, 0.018, 0.27, 0.016, 0)
   }
-  const plant = group(steps, -1.4, 1, -1.67)
+  const visitor = teddy(steps, true)
+  const memory = teddy(steps, false)
+  const plant = group(steps, 1.62, 1, -1.67)
   oval(plant, 0xa4482c, 0, 0.27, 0, 0.36, 0.37, 0.36)
   box(plant, 0xcf7545, 0, 0.53, 0, 0.66, 0.13, 0.66, 0.065)
   for (let i = 0; i < 9; i++) {
@@ -79,15 +84,25 @@ export function movingProps(world: Stage, { box, oval, label }: Workshop) {
     ).rotation.z = -0.8
   }
   return (p: number) => {
-    const first = interval(p, 0.12, 0.54, 1.14, 1.52)
-    const unpack = interval(p, 2.91, 3.27, 3.77, 4.13)
-    const opening = first + unpack * smooth(3.23, 3.56, p)
+    const first = interval(p, 0.34, 0.63, 1.09, 1.39)
+    const unpack = interval(p, 3.12, 3.37, 3.65, 3.99)
+    const opening = first + unpack * smooth(3.25, 3.48, p)
     rise(cartons, first + unpack, 3)
     cartons.rotation.y = -0.17 * first + 0.42 * unpack
     cartons.position.x = -0.45 - 0.2 * unpack
     flaps[0].rotation.x = -2.15 * opening
     flaps[1].rotation.x = 2.98 * opening
-    bear.position.y = 0.16 + 1.26 * opening
-    rise(steps, interval(p, 1.18, 1.67, 3.03, 3.23) + interval(p, 4.11, 4.4, 5.06, 5.39), 2.4)
+    bear.position.y = 0.16 + 1.26 * first
+    rise(steps, interval(p, 1.14, 1.42, 3.02, 3.2) + interval(p, 4.11, 4.36, 5.02, 5.3), 2.4)
+    const past = interval(p, 2.13, 2.27, 3.02, 3.18)
+    const child = 0.78 * (1 - interval(p, 2, 2.13, 3.2, 3.4)) * (1 - smooth(4.65, 4.81, p))
+    visitor.visible = child > 0
+    visitor.scale.setScalar(child)
+    visitor.position.set(-0.98, 0.35 + child * 0.56, 0)
+    visitor.rotation.y = 0.52
+    memory.visible = past > 0
+    memory.scale.setScalar(0.87 * past)
+    memory.position.set(-0.98, 0.35 + past * 0.49, 0)
+    memory.rotation.y = 0.52
   }
 }

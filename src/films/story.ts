@@ -97,10 +97,11 @@ export function story(world: Stage) {
   const opening = V(-0.92, 1.01, 3.42)
   const ending = V(1.95, 0.38, 3.4)
   return (playhead: number, t: number, reduced: boolean, film: number) => {
-    sail(playhead, t, reduced, film)
     for (let i = 0; i < sets.length; i++) sets[i](film === i ? playhead : 0)
     // Only the child's drawings come to life in the original glass cycle.
-    const position = film === 0 ? Math.max(0, playhead - 1) : 0
+    const position = film === 0
+      ? Math.min(5, Math.max(0, playhead - 1) + 0.63 * smooth(4.24, 5.3, playhead))
+      : 0
     const { from, to, blend: f } = frame(position)
     // The pod stays intact until the folded wings have broken through.
     const outgoing =
@@ -118,19 +119,30 @@ export function story(world: Stage) {
       m.uniforms.loss.value = loss
       m.body.visible = m.shell.visible = loss < 1
     }
+    const loss = vessel.uniforms.loss
+    if (film === 0) loss.value = Math.max(loss.value, interval(playhead, 4.79, 5, 5.38, 5.52))
+    if (film === 2) {
+      loss.value = Math.max(
+        interval(playhead, 1.06, 1.32, 2.42, 2.71),
+        interval(playhead, 3, 3.16, 3.44, 3.62),
+      )
+    }
     world.u.shade.value = 1 - vessel.uniforms.loss.value
-    const crease = film === 2 ? interval(playhead, 3.25, 3.68, 3.78, 4.23) : 0
+    const crease = film === 2
+      ? interval(playhead, 3.16, 3.44, 3.7, 4.1) + 0.45 * interval(playhead, 4.84, 5.01, 5.04, 5.22)
+      : 0
     vessel.uniforms.bend.value = crease
-    vessel.pose(t)
     route(film, playhead, mark)
     const [x, y, z, size, turn] = mark
+    vessel.pose(t, reduced ? 0 : 1 - smooth(0, 0.2, y))
     vessel.body.position.x += x
     vessel.body.position.y += y
     vessel.body.position.z += z
-    vessel.body.rotation.y += reduced ? 0 : turn + 0.38
+    vessel.body.rotation.y += turn
     vessel.body.rotation.x += crease * 0.74
     vessel.body.scale.setScalar(size)
     world.u.boatPose.value.set(x, y, z, size)
+    sail(playhead, t, reduced, film)
     vessel.sync()
     fish.pose(t, from === 1 ? smooth(0, 0.54, f) : 0)
     pod.pose(t, from === 2 ? smooth(0.01, 0.5, f) : 0)
@@ -140,7 +152,7 @@ export function story(world: Stage) {
     const lift = age < 1.5 ? sin((age / 1.5) * Math.PI) ** 2 : 0
     garden.body.rotation.y = lift * 0.21
     if (lift > 0) {
-      vessel.body.rotation.z += 0.08 * lift * sin(age * 7)
+      vessel.body.rotation.z += 0.08 * lift * sin(age * 7) * (1 - smooth(0, 0.2, y))
       fish.body.rotation.z -= 0.23 * lift
       fish.body.position.y += 0.23 * lift
       pod.body.rotation.z += 0.13 * lift * sin(age * 6)
@@ -155,7 +167,7 @@ export function story(world: Stage) {
       world.framing.lerp(doorway, 1 - smooth(1.08, 1.7, playhead))
       world.framing.lerp(retirement, smooth(4.73, 5.12, playhead))
     } else if (film === 1) {
-      world.framing.set(1.41 + 0.35 * sin(playhead * 3), 0.84, 1.41)
+      world.framing.set(1.41 + 0.35 * sin(playhead * 3), 0.7, 1.7)
     } else {
       world.framing.set(0.7, 1.08, 1.02)
     }

@@ -50,15 +50,16 @@ export function paper(steps: number) {
 export function boat(world: Stage) {
   const model = sculpture(world, 1)
   model.add(paper(12))
-  function pose(t: number) {
-    model.body.position.set(0.045 * sin(t * 0.45), 0.003 + 0.022 * sin(t * 1.36), 0)
-    model.body.rotation.set(0.025 * cos(t), -0.38 + 0.087 * sin(t * 0.39), 0.021 * cos(t * 0.91))
-    model.sync()
+  function pose(t: number, drift: number) {
+    model.body.position.set(drift * 0.045 * sin(t * 0.45), drift * (0.003 + 0.022 * sin(t * 1.36)), 0)
+    model.body.rotation.set(drift * 0.025 * cos(t), drift * 0.087 * sin(t * 0.39), drift * 0.021 * cos(t * 0.91))
   }
   return { ...model, pose }
 }
 
 export function fleet(world: Stage) {
+  const twin = sculpture(world, 1)
+  twin.add(paper(6))
   const r = random(528)
   const group = sculpture(world, 9)
   const mesh = new T.InstancedMesh(paper(3).geometry(), group.solid, 48)
@@ -88,26 +89,49 @@ export function fleet(world: Stage) {
       tmp.updateMatrix()
       mesh.setMatrixAt(count++, tmp.matrix)
     }
-    if (film === 1 && p > 1.53 && p < 5.47) {
-      const reply = smooth(1.53, 1.95, p) * (1 - smooth(4.19, 4.36, p)) + smooth(4.88, 5.21, p)
+    twin.body.visible = film === 2 && p > 5.29
+    if (twin.body.visible) {
+      const fold = smooth(5.31, 5.58, p)
+      const launch = smooth(5.55, 5.77, p)
+      const size = 0.32 * smooth(5.29, 5.53, p)
+      twin.uniforms.bend.value = 1 - fold
+      twin.body.scale.set(size, size * 0.86, size)
+      twin.body.position.set(1.16 + 0.82 * launch, 0.81 * (1 - launch), 0.22 + 1.68 * launch)
+      twin.body.rotation.set(0.62 * (1 - fold), -0.24 - 0.38 * launch, -0.11)
+    }
+    if (film === 1 && p > 2.83) {
+      const reply = smooth(2.83, 3.1, p) * (1 - smooth(4.19, 4.36, p)) + smooth(4.88, 5.21, p)
       const x = 1.41 - 2.72 * smooth(2.85, 3.53, p) + 3.22 * smooth(4.36, 5.39, p)
       // Pass behind the first player when the two boats exchange sides.
       const crossing = smooth(2.73, 3.05, p) * (1 - smooth(3.41, 3.73, p))
-      place(x, 1.5 - 1.04 * crossing, 0.35 * reply, -0.58)
+      const home = smooth(5.69, 5.85, p)
+      place(x, 1.42 - 1.13 * crossing + 0.39 * home, 0.35 * reply + 0.06 * home, -0.58)
     }
-    if (p >= 5.47) {
-      const n = film === 0 ? 32 : 1
-      for (let i = 0; i < n; i++) {
+    if (film === 0 && p >= 5.69) {
+      for (let i = 0; i < flotilla.length; i++) {
         const a = flotilla[i]
-        const f = smooth(5.47 + i * 0.009, 5.71 + i * 0.009, p)
-        if (n === 1) place(1.91, 1.5 + 0.27 * f, film === 1 ? 0.35 + 0.06 * f : 0.41 * f, -0.58)
-        else place(a.x * (2 - f), a.z, a.size * f, i * 2.37)
+        const f = smooth(5.69 + i * 0.004, 5.85 + i * 0.004, p)
+        place(0.46 + (a.x - 0.46) * f, 0.8 + (a.z - 0.8) * f, a.size * f, i * 2.37)
       }
     }
     for (const [i, launch] of world.launches.entries()) {
       const age = Math.max(0, time - launch.born)
       const f = reduced ? 1 : smooth(0, 0.58, age)
-      place(launch.x, launch.z, (0.13 + 0.026 * (i % 4)) * f, -0.42 + i * 2.79)
+      // Fan repeated taps out on the water without changing shared coordinates.
+      let nearby = 0
+      for (let j = 0; j < i; j++) {
+        const other = world.launches[j]
+        if (Math.hypot(launch.x - other.x, launch.z - other.z) < 0.65) nearby++
+      }
+      const angle = nearby * 2.4
+      const radius = 0.59 * Math.sqrt(nearby) * f
+      const x = launch.x + radius * cos(angle)
+      const z = launch.z + radius * sin(angle)
+      const hero = world.u.boatPose.value
+      const distance = Math.hypot((x - hero.x) * 0.55, z - hero.z)
+      const clear = smooth(0.82 * hero.w, 0.82 * hero.w + 0.52, distance)
+      const cover = world.u.shade.value * (1 - smooth(0, 0.5, hero.y))
+      place(x, z, (0.13 + 0.026 * (i % 4)) * f * (1 - cover * (1 - clear)), -0.42 + i * 2.79)
     }
     mesh.visible = count > 0
     mesh.count = count

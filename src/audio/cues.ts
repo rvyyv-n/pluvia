@@ -4,7 +4,7 @@ type Cue = readonly [number, Effect, number]
 // Indexed by the selected weather. The music track carries the rest of the duet.
 export const effects: readonly (readonly Cue[])[] = [
   [
-    [1.65, 'splash', 0.48],
+    [2.93, 'splash', 0.48],
     [4.94, 'splash', 0.45],
   ],
   [
@@ -19,14 +19,14 @@ export const effects: readonly (readonly Cue[])[] = [
     [4.19, 'flutter', 0.28],
     [4.61, 'fold', -0.19],
     [5.42, 'latch', 0.32],
-    [5.69, 'fold', -0.18],
+    [5.72, 'fold', -0.18],
     [5.83, 'splash', 0.37],
   ],
   [
     [0.23, 'carton', -0.4],
     [0.42, 'peel', 0.14],
-    [1.59, 'step', -0.5],
-    [1.78, 'step', -0.24],
+    [1.22, 'step', -0.5],
+    [1.4, 'step', -0.24],
     [2.49, 'fold', 0.21],
     [3.23, 'peel', 0.21],
     [3.5, 'carton', -0.08],
@@ -35,8 +35,9 @@ export const effects: readonly (readonly Cue[])[] = [
     [4.12, 'fold', 0.18],
     [4.53, 'step', 0.32],
     [4.7, 'step', -0.05],
-    [5.32, 'splash', -0.21],
-    [5.61, 'splash', 0.57],
+    [5.1, 'splash', -0.21],
+    [5.49, 'fold', 0.48],
+    [5.74, 'splash', 0.57],
   ],
 ]
 

@@ -68,19 +68,24 @@ export function nightProps(world: Stage, { box, part, oval, label }: Workshop) {
   oval(hinge, brass, 1.7, 1.43, 0.17, 0.061, 0.061, 0.035)
   for (const y of [0.28, 2.89]) box(hinge, brass, 0, y, 0, 0.12, 0.32, 0.15)
   const shelf = sculpture(world, 9)
-  const folded = new T.InstancedMesh(paper(3).geometry(), shelf.solid, 12)
+  const folded = new T.InstancedMesh(paper(3).geometry(), shelf.solid, 11)
   locker.add(folded)
   const item = new T.Object3D()
   for (let i = 0; i < 12; i++) {
+    if (i === 4) continue
     item.position.set(((i % 3) - 1) * 0.61, 0.14 + 0.76 * Math.floor(i / 3), 0.13 * sin(3 * i))
     item.rotation.y = sin(4 * i) * 0.72
     item.scale.setScalar(0.14)
     item.updateMatrix()
-    folded.setMatrixAt(i, item.matrix)
+    folded.setMatrixAt(i > 4 ? i - 1 : i, item.matrix)
   }
+  const number = label(locker, '01', 0, 0.98, 0.34, 0.35)
   return (p: number) => {
     rise(boots, interval(p, 0.16, 0.62, 1.31, 1.61), 2)
     rise(locker, interval(p, 4.78, 5.16, 5.77, 5.99), 3.25)
+    // The middle boat on the second shelf is the moving original.
+    number.visible = p < 5.65
+    folded.count = Math.ceil(11 * (1 - smooth(5.7, 5.94, p)))
     hinge.rotation.y = -1.99 * smooth(5.42, 5.76, p)
     locker.position.x = 0.43 * smooth(5.42, 5.76, p)
   }
