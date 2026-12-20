@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { pixelRatio, type Quality } from './quality'
 import { grove, waveNoise } from './grove'
 import poolShader from './shaders/pool.glsl?raw'
 import lensShader from './shaders/lens.glsl?raw'
@@ -51,6 +52,8 @@ export function stage(canvas: HTMLCanvasElement) {
     shift: { value: views[0].texture },
     piano: { value: views[1].texture },
     moving: { value: views[2].texture },
+    depthOfField: { value: 1 },
+    filmGrain: { value: 1 },
     wide: { value: 0 },
     home: { value: 0 },
     touch: { value: -9 },
@@ -114,9 +117,9 @@ export function stage(canvas: HTMLCanvasElement) {
   const look = new T.Vector3()
   const framing = new T.Vector3(0, 0.76, 0)
   const launches: { x: number; z: number; born: number }[] = []
-  function resize(scale = 1) {
+  function resize(mode: Quality, scale: number) {
     const { clientWidth: w, clientHeight: h } = canvas
-    const ratio = Math.min(devicePixelRatio, 1.8, Math.sqrt(2100000 / (w * h))) * scale
+    const ratio = pixelRatio(mode, w * h, devicePixelRatio, scale)
     const width = Math.max(1, Math.round(w * ratio)),
       height = Math.max(1, Math.round(h * ratio))
     renderer.setSize(width, height, false)
@@ -124,7 +127,8 @@ export function stage(canvas: HTMLCanvasElement) {
     slopes.setSize(rainSize, rainSize)
     picture.setSize(width, height)
     blur.setSize(Math.ceil(width / 5), Math.ceil(height / 5))
-    reflection.setSize(Math.ceil(width * 0.54), Math.ceil(height * 0.54))
+    const detail = mode === 'high' ? 0.7 : 0.54
+    reflection.setSize(Math.ceil(width * detail), Math.ceil(height * detail))
     u.under.value.dispose()
     u.under.value = new T.FramebufferTexture(width, height)
     u.under.value.minFilter = u.under.value.magFilter = T.LinearFilter
@@ -174,7 +178,7 @@ export function stage(canvas: HTMLCanvasElement) {
       renderer.render(glass, camera)
     }
     renderer.render(weather, camera)
-    if (bookend < 0.999) {
+    if (bookend < 0.999 && u.depthOfField.value) {
       renderer.setRenderTarget(blur)
       renderer.render(defocus, camera)
     }

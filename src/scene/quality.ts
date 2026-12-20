@@ -1,3 +1,12 @@
+export type Quality = 'auto' | 'eco' | 'high'
+
+// Cap the whole frame as well as device density, especially on large displays.
+export function pixelRatio(mode: Quality, pixels: number, density: number, scale: number) {
+  if (mode === 'high') return Math.min(Math.max(1.5, density), 2.5, Math.sqrt(4200000 / pixels))
+  if (mode === 'eco') return Math.min(density, 1, Math.sqrt(960000 / pixels)) * 0.8 * scale
+  return Math.min(density, 1.8, Math.sqrt(2100000 / pixels)) * scale
+}
+
 // Use separate thresholds for dropping and recovering resolution. A single
 // slow frame (for example, a first shader compile) must not trigger a resize.
 // Frames up to a second still count: ignoring them hid the worst stalls on

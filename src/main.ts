@@ -10,10 +10,11 @@ const status = document.querySelector<HTMLElement>('#status')!
 try {
   const canvas = document.querySelector('canvas')!
   const world = stage(canvas)
-  const resolution = quality()
+  let resolution = quality()
   atmosphere(world)
   const pose = story(world)
   const ui = controls(world)
+  let mode = ui.settings.quality
   let resized = true
   let lost = false
   function contextLost(e: Event) {
@@ -44,9 +45,13 @@ try {
     last = now
     if ((!document.hidden || !frame) && !lost) {
       time += ui.reduced() ? dt * 0.35 : dt
-      if (resolution.sample(elapsed)) resized = true
+      if (mode !== ui.settings.quality) {
+        mode = ui.settings.quality
+        resolution = quality()
+        resized = true
+      } else if (mode !== 'high' && resolution.sample(elapsed)) resized = true
       const position = ui.update(dt, time)
-      if (resized) world.resize(resolution.scale())
+      if (resized) world.resize(mode, resolution.scale())
       pose(position, time, ui.reduced(), ui.film)
       const reveal = ui.reduced() ? 0 : (1 - smooth(0, 2200, now - opened)) * (1 - smooth(0, 0.5, position))
       world.render(time, reveal)
